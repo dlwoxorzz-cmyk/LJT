@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MCT 기능장 실기대비 - 3D 소재 절삭 시뮬레이터</title>
+<title>MCT, CNC 수기 연습 시뮬레이터</title>
 <style>
 :root{--bg:#eef2f7;--panel:#fff;--dark:#17202c;--line:#cbd5e1;--blue:#1677d2}
 *{box-sizing:border-box}html,body{height:100%;margin:0;font-family:Arial,"Malgun Gothic",sans-serif;color:#17202c;background:var(--bg)}
@@ -20,14 +20,31 @@ button,input,select{font:inherit}button{border:0;border-radius:5px;padding:7px 1
 .tsel{font-size:12px;padding:3px 4px;border:1px solid #aab7c6;border-radius:4px;min-width:0}
 .offset-input input{width:84px;padding:4px 6px;border:1px solid #aab7c6;border-radius:4px;text-align:right;font:12px Consolas,monospace}
 @media(max-width:850px){.offset-grid{grid-template-columns:42px minmax(90px,1fr) 70px 46px 80px;gap:3px 5px}.offset-input input{width:68px}.offset-heading{flex-wrap:wrap}}
-.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,31%) minmax(0,1fr);gap:9px}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(var(--edmin,300px),var(--edw,31%)) 20px minmax(0,1fr);gap:0}
+.hsplit,.vsplit{position:relative;flex:none;touch-action:none;user-select:none}
+.hsplit,.vsplit{background:linear-gradient(#2f7fe0,#1b63c0);transition:background .12s}
+.hsplit{cursor:col-resize;background:linear-gradient(90deg,#2f7fe0,#1b63c0);border-radius:6px}.vsplit{height:20px;cursor:row-resize;border-radius:6px;margin:2px 0}
+.hsplit::before{content:"";position:absolute;left:5px;right:5px;top:50%;height:90px;margin-top:-45px;border-radius:5px;background:repeating-linear-gradient(#fff 0 6px,transparent 6px 12px);opacity:.95}
+.hsplit::after{content:"↔";position:absolute;left:50%;top:calc(50% - 66px);transform:translate(-50%,-50%);color:#fff;font-size:17px;line-height:1;font-weight:900}
+.vsplit::before{content:"";position:absolute;top:5px;bottom:5px;left:50%;width:120px;margin-left:-60px;border-radius:5px;background:repeating-linear-gradient(90deg,#fff 0 6px,transparent 6px 12px);opacity:.95}
+.vsplit::after{content:"↕";position:absolute;top:50%;left:calc(50% + 82px);transform:translate(-50%,-50%);color:#fff;font-size:17px;line-height:1;font-weight:900}
+.hsplit:hover,.hsplit.drag{background:linear-gradient(90deg,#ffa42b,#f07c00)}.vsplit:hover,.vsplit.drag{background:linear-gradient(#ffa42b,#f07c00)}
+.cool.vcool{position:absolute;right:10px;bottom:10px;z-index:5;margin:0;pointer-events:none;font-size:calc(13px*min(var(--sf,1),1.6));box-shadow:0 1px 4px #0005}
+#lstage{position:relative}
+.statarea{flex:0 0 46%;display:flex;flex-direction:column;overflow:auto;min-height:0}   /* 상태창 기본 높이: 화면의 46% (경고·알람 영역을 넉넉하게) */
+.statarea #report,.statarea #lreport{order:-1;max-height:none;overflow:auto;flex:0 0 auto}     /* 경고·알람 칸을 맨 위로 */
+.statarea .readout{order:0;flex:1 1 auto;font-size:calc(12px*min(var(--sf,1),1.5))}
+.statarea:has(.has) #report,.statarea:has(.has) #lreport{flex:1 1 auto;min-height:6.5em}   /* 경고·알람이 있으면 이 칸이 남는 공간을 모두 차지 */
+.statarea:has(.has) .readout{flex:0 0 auto}
+.statarea.custom{flex:none;height:var(--sth)}.statarea.custom .readout{flex:0 0 auto}.statarea.custom #report,.statarea.custom #lreport{max-height:none;flex:1 1 auto;min-height:0;overflow:auto}
+.visual.vcustom #viewport{min-height:0}.visual.vcustom #lstage{min-height:0}
 .editor,.visual{min-height:0;background:#fff;border:1px solid var(--line);border-radius:7px;overflow:hidden;display:flex;flex-direction:column}
 .toolbar{background:#202b39;padding:7px;display:flex;flex-wrap:wrap;gap:5px}.toolbar button{font-size:12px;background:#344457;color:#fff;padding:6px 8px}
-#code{flex:1;min-height:0;width:100%;height:100%;resize:none;border:0;outline:0;background:transparent;color:transparent;caret-color:#e8f1fb;position:relative;z-index:0;padding:12px;font:13px/20px Consolas,monospace;tab-size:4;white-space:pre;overflow:auto}
+#code{flex:1;min-height:0;width:100%;height:100%;resize:none;border:0;outline:0;background:transparent;color:transparent;caret-color:#e8f1fb;position:relative;z-index:0;padding:12px;font:var(--cfs,13px)/var(--clh,20px) Consolas,monospace;tab-size:4;white-space:pre;overflow:auto}
 .status{background:#202b39;color:#dce6f1;padding:6px 9px;font-size:12px;display:flex;justify-content:space-between;gap:8px}
-#lnGutter{flex:none;width:52px;overflow:hidden;background:#0b121b;border-right:1px solid #2a3a4d;color:#6f86a0;font:13px/20px Consolas,monospace;user-select:none}
+#lnGutter{flex:none;width:var(--cgw,52px);overflow:hidden;background:#0b121b;border-right:1px solid #2a3a4d;color:#6f86a0;font:var(--cfs,13px)/var(--clh,20px) Consolas,monospace;user-select:none}
 #lnGutter div{padding:12px 8px 0 4px;text-align:right;white-space:pre}
-#findHLs{position:absolute;left:52px;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:1}
+#findHLs{position:absolute;left:var(--cgw,52px);top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:1}
 #findHLs div{position:absolute;background:rgba(255,213,74,.30);box-shadow:0 0 0 1px rgba(255,213,74,.55);border-radius:2px}
 #findHLs div.cur{background:rgba(255,150,40,.55);box-shadow:0 0 0 2px #ff9a2e}
 #findBar{position:absolute;top:6px;right:22px;z-index:5;display:flex;align-items:center;gap:5px;background:#1b2a3a;border:1px solid #3a5069;border-radius:6px;padding:4px 6px;box-shadow:0 3px 12px rgba(0,0,0,.45);font-size:12px;color:#cfe0f0}
@@ -42,23 +59,23 @@ button,input,select{font:inherit}button{border:0;border-radius:5px;padding:7px 1
 #execHL{z-index:2;position:absolute;left:0;right:0;top:0;pointer-events:none;background:rgba(255,214,0,.26);border-left:4px solid #ffd60a;box-shadow:inset 0 0 0 1px rgba(255,214,0,.35)}
 #execHL.err{background:rgba(255,70,70,.3);border-left-color:#ff4d4d;box-shadow:inset 0 0 0 1px rgba(255,90,90,.4)}
 .codewrap{position:relative;flex:1;min-height:0;display:flex;overflow:hidden;background:#101923}
-#synHL{position:absolute;left:52px;top:0;right:0;bottom:0;margin:0;overflow:hidden;pointer-events:none;z-index:0;padding:0;background:none}
-#synIn{display:block;padding:12px;font:13px/20px Consolas,monospace;tab-size:4;white-space:pre;color:#d8e3ef;will-change:transform}
+#synHL{position:absolute;left:var(--cgw,52px);top:0;right:0;bottom:0;margin:0;overflow:hidden;pointer-events:none;z-index:0;padding:0;background:none}
+#synIn{display:block;padding:12px;font:var(--cfs,13px)/var(--clh,20px) Consolas,monospace;tab-size:4;white-space:pre;color:#d8e3ef;will-change:transform}
 #code::selection{background:rgba(80,140,255,.45);color:transparent}
 .sy-g{color:#6cb6ff}.sy-gc{color:#ffb86b;font-weight:700}.sy-m{color:#ff7eb6}.sy-t{color:#ffcf5a;font-weight:700}.sy-x{color:#5ee6d0}.sy-i{color:#c59bff}.sy-f{color:#9be564}.sy-n{color:#7f93a8}.sy-p{color:#f0d77a}.sy-c{color:#6f8f70;font-style:italic}.sy-pc{color:#7f93a8}
 #cycHint{flex:none;background:#14202d;color:#cfe0f0;border-top:1px solid #2a3a4d;padding:6px 10px;font-size:12px;line-height:1.5;max-height:7.2em;overflow:auto}
 #cycHint b.ct{color:#ffb86b;margin-right:6px}#cycHint .fm{font-family:Consolas,monospace;color:#9fd0ff}
 #cycHint .pr{display:inline-block;margin:2px 8px 0 0;padding:0 5px;border-radius:4px;background:#1f3042}
 #cycHint .pr b{color:#5ee6d0;font-family:Consolas,monospace}#cycHint .pr.on{background:#2f5d8a;color:#fff;box-shadow:0 0 0 1px #6cb6ff}#cycHint .nt{color:#8fa6bd}
-#viewport{position:relative;flex:1;min-height:250px;background:linear-gradient(#dbe6ef,#aebdcb);overflow:hidden}
+#viewport{position:relative;flex:1;min-height:120px;background:linear-gradient(#dbe6ef,#aebdcb);overflow:hidden}
 #viewHelp{position:absolute;top:8px;left:9px;background:#17202ccc;color:#fff;padding:6px 9px;border-radius:4px;font-size:11px;pointer-events:none}
 #legend{position:absolute;bottom:8px;left:9px;background:#17202ccc;color:white;padding:6px 9px;border-radius:4px;font-size:11px;pointer-events:none}
 .controls{padding:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line)}
-.controls input[type=range]{width:100px}.cool{display:inline-block;margin-top:3px;padding:1px 9px;border-radius:10px;font-weight:700}.cool.off{background:#3a4553;color:#9fb0c3}.cool.on{background:#00b8e6;color:#00222c;box-shadow:0 0 8px #00d4ff}.readout{padding:8px 10px;background:#17202c;color:#e9f1fa;font:12px/1.5 Consolas,monospace;min-height:56px}
+.controls input[type=range]{width:100px}.cool{display:inline-block;margin-top:3px;padding:1px 9px;border-radius:10px;font-weight:700}.cool.off{background:#3a4553;color:#9fb0c3}.cool.on{background:#00b8e6;color:#00222c;box-shadow:0 0 8px #00d4ff}.readout{padding:8px 10px;background:#17202c;color:#e9f1fa;font:12px/1.5 Consolas,monospace;min-height:56px;font-size:calc(12px*var(--sf,1))}
 #report.alarm,#lreport.alarm{background:#fef2f2;color:#991b1b;border-top:2px solid #dc2626}
 .status.alarm{background:#991b1b;color:#fff}
-#report,#lreport{max-height:115px;overflow:auto;background:#fff;border-top:1px solid var(--line);padding:6px 10px;font-size:12px;color:#334155;white-space:pre-wrap}
-@media(max-width:850px){body{overflow:auto}.app{height:auto;min-height:100vh}.main{grid-template-columns:1fr;grid-template-rows:48vh 60vh}.settings{font-size:12px}}
+#report,#lreport{max-height:115px;overflow:auto;background:#fff;border-top:1px solid var(--line);padding:6px 10px;font-size:calc(12px*var(--sf,1));color:#334155;white-space:pre-wrap}
+@media(max-width:850px){.hsplit{display:none}body{overflow:auto}.app{height:auto;min-height:100vh}.main{grid-template-columns:1fr;grid-template-rows:48vh 60vh}.settings{font-size:12px}}
 [hidden]{display:none!important}
 button.on{background:#f59f00;color:#fff}
 #secPanel{border-top:1px solid #334;background:#101923;color:#dce6f1;padding:6px 8px}
@@ -78,6 +95,8 @@ button.on{background:#f59f00;color:#fff}
 .al-item{cursor:pointer}.al-item:hover{box-shadow:0 0 0 2px #1677d2;background:#eef6ff}.al-go{float:right;font-size:12px;font-weight:400;color:#1677d2;margin-left:8px}
 .al-main{font-weight:700;color:#9b1c1c;font-size:14px;line-height:1.5}
 .al-code{margin-top:5px;font:13px Consolas,monospace;background:#101923;color:#ffd60a;padding:5px 8px;border-radius:4px;white-space:pre-wrap;word-break:break-all}
+.fsbox{display:inline-flex;align-items:center;gap:3px;margin-left:auto;color:#cfe0f0;font-size:12px}.fsbox button{padding:2px 8px;font-weight:700}.fsbox span{min-width:38px;text-align:center}
+.fsnum{width:54px;padding:2px 3px;text-align:center;font:inherit;font-weight:700;border:1px solid #8aa0b8;border-radius:4px;background:#fff;color:#0f2a44}
 .al-hint{margin-top:6px;background:#fff9db;border:1px solid #f0d96b;color:#5c4a00;border-radius:4px;padding:6px 9px;font-size:13px;line-height:1.5}
 .al-more{font-size:12px;color:#64748b}
 .al-foot{display:flex;gap:8px;justify-content:flex-end;padding:10px 14px;border-top:1px solid #e2e8f0}
@@ -152,11 +171,48 @@ button.on{background:#f59f00;color:#fff}
 #modeSw+*{}
 h1{font-size:17px}
 #lOpBadge{display:inline-block;padding:4px 9px;border-radius:12px;background:#dbeafe;color:#1e3a8a;font-size:12px;font-weight:700}#lOpBadge.back{background:#fde68a;color:#78350f}button.flip{background:#0f766e;color:#fff}
+#helpwin{position:fixed;inset:0;background:#0009;z-index:74;display:flex;align-items:flex-start;justify-content:center;padding:3vh 2vw}
+#helpwin[hidden]{display:none}
+.hl-box{background:#f4f7fb;color:#1e293b;border-radius:8px;width:min(820px,96vw);max-height:94vh;display:flex;flex-direction:column;box-shadow:0 8px 40px #000a}
+.hl-tabs{display:flex;gap:4px;padding:8px 12px 0;border-bottom:1px solid #cbd5e1}.hl-tabs button{border-radius:6px 6px 0 0;padding:7px 14px;font-size:14px}.hl-tabs button.on{background:#2563eb;color:#fff}
+.hl-body{overflow:auto;padding:14px 20px 20px;font-size:14.5px;line-height:1.65}.hl-body h3{margin:14px 0 6px;font-size:16px;color:#1d4ed8}.hl-body h3:first-child{margin-top:0}
+.hl-body ol,.hl-body ul{margin:4px 0 8px;padding-left:22px}.hl-body li{margin:3px 0}.hl-body code{background:#e2e8f0;border-radius:3px;padding:0 5px;font-family:Consolas,monospace}
+.hl-body .ok{color:#15803d}.hl-body .no{color:#b91c1c}.hl-body table{border-collapse:collapse;margin:6px 0}.hl-body td{border:1px solid #cbd5e1;padding:3px 9px}
+#helpBtn.new{animation:hlp 1.6s ease-in-out infinite}@keyframes hlp{50%{box-shadow:0 0 0 4px #60a5fa88}}
 </style>
 </head>
 <body>
 <div class="app">
-<header><h1 id="h1Title">MCT 3D 소재 절삭 시뮬레이터 · 기능장 실기 수기 연습</h1><div><span id="modeSw" title="연습할 기계를 선택합니다. 모드마다 코드가 따로 보관됩니다"><button id="modeMct" class="on" onclick="setMode('mct')">MCT (머시닝)</button><button id="modeLathe" onclick="setMode('lathe')">CNC 선반</button></span> <span id="timerBox" title="연습 시간 측정: 스톱워치(0부터 증가) 또는 타이머(설정 시간에서 감소)"><span>⏱</span><span id="tmDisp">00:00:00</span><button id="tmGo" class="primary" onclick="tmToggle()">▶ 시작</button><button onclick="tmReset()">초기화</button><select id="tmMode" onchange="tmReset()"><option value="up">스톱워치</option><option value="down">타이머</option></select><span id="tmSetWrap" hidden><input type="number" id="tmMin" value="120" min="1" max="600" onchange="tmReset()"> 분</span></span> <button id="setBtn" class="primary" onclick="toggleSettings()" title="소재 크기·격자·G54 원점·공구 반경 보정 테이블 등 기본값">⚙ 기본 설정</button> <button id="cmpBtn" onclick="toggleCompare()" title="두 수기 코드를 좌우로 놓고 다른 부분을 색으로 표시">⇄ 코드 비교</button> <button onclick="resetView()">화면 초기화</button> <button onclick="toggleFullscreen()">전체 화면</button></div></header>
+<header><h1 id="h1Title">MCT, CNC 수기 연습 시뮬레이터</h1><div><span id="modeSw" title="연습할 기계를 선택합니다. 모드마다 코드가 따로 보관됩니다"><button id="modeMct" class="on" onclick="setMode('mct')">MCT (머시닝)</button><button id="modeLathe" onclick="setMode('lathe')">CNC 선반</button></span> <span id="timerBox" title="연습 시간 측정: 스톱워치(0부터 증가) 또는 타이머(설정 시간에서 감소)"><span>⏱</span><span id="tmDisp">00:00:00</span><button id="tmGo" class="primary" onclick="tmToggle()">▶ 시작</button><button onclick="tmReset()">초기화</button><select id="tmMode" onchange="tmReset()"><option value="up">스톱워치</option><option value="down">타이머</option></select><span id="tmSetWrap" hidden><input type="number" id="tmMin" value="120" min="1" max="600" onchange="tmReset()"> 분</span></span> <button id="setBtn" class="primary" onclick="toggleSettings()" title="소재 크기·격자·G54 원점·공구 반경 보정 테이블 등 기본값">⚙ 기본 설정</button> <button id="helpBtn" onclick="toggleHelp()" title="처음 사용하는 분을 위한 사용법">❓ 사용법</button> <button id="cmpBtn" onclick="toggleCompare()" title="두 수기 코드를 좌우로 놓고 다른 부분을 색으로 표시">⇄ 코드 비교</button> <button onclick="resetView()">화면 초기화</button> <button onclick="toggleFullscreen()">전체 화면</button></div></header>
+<div id="helpwin" hidden><div class="hl-box"><div class="set-head"><strong>❓ 사용법 · 처음 사용하는 분을 위한 안내</strong><button class="danger" onclick="toggleHelp(false)">닫기 ✕</button></div>
+<div class="hl-tabs"><button class="on" data-t="0" onclick="helpTab(0)">① 시작하기</button><button data-t="1" onclick="helpTab(1)">② 알람 읽는 법</button><button data-t="2" onclick="helpTab(2)">③ 코드 작성 규칙</button><button data-t="3" onclick="helpTab(3)">④ 측정 · 기타</button></div>
+<div class="hl-body" id="helpBody">
+<div data-p="0"><h3>5단계로 시작하기</h3><ol>
+<li><b>기계 선택</b> — 위쪽의 <code>MCT (머시닝)</code> / <code>CNC 선반</code> 중 연습할 기계를 고릅니다. 기계마다 코드가 따로 보관되고, 이 브라우저에 자동 저장됩니다.</li>
+<li><b>⚙ 기본 설정</b> — 소재 크기, 원점(G54), 공구 테이블(T01~T08)을 정하고 <b>반드시 「적용」 버튼</b>을 눌러야 반영됩니다.</li>
+<li><b>코드 입력</b> — 코드 칸에 직접 씁니다. 처음이라면 <code>예제 코드</code>를 불러와 구조를 먼저 보세요.</li>
+<li><b>코드 검사</b> — 코드의 문법 알람과 경고를 확인해 아래 알람 칸에 보여 줍니다. 알람이 0건이 될 때까지 고칩니다. (재생이나 한 블록을 누르면 자동으로도 검사합니다.)</li>
+<li><b>재생</b> — <code>▶ 재생</code> 으로 절삭을 보고, <code>한 블록</code> 으로 한 줄씩 확인하고, <code>■ 처음부터</code> 로 되돌립니다. 다 깎은 뒤 <code>📏 치수 측정</code> 으로 도면 치수와 맞는지 확인합니다.</li></ol>
+<h3>저장</h3><ul><li><code>저장</code> / <code>열기</code> 로 코드를 파일로 보관하세요. 브라우저에 자동 저장되지만, 브라우저 데이터를 지우거나 다른 컴퓨터로 옮기면 사라질 수 있습니다.</li></ul></div>
+<div data-p="1" hidden><h3>알람과 경고</h3><ul><li><b>알람</b> — 문법에 맞지 않는 코드입니다. 해당 블록에서 프로그램이 멈춥니다(「알람 시 정지」 옵션).</li><li><b>경고</b> — 문법은 맞지만 위험하거나 의도와 다를 수 있는 코드입니다(예: 구멍 깊이 Z0).</li></ul>
+<h3>메시지 읽는 법</h3><p>예: <code>줄 9: [알람 문법] G01 블록에 I 주소를 사용할 수 없습니다 → I 는 원호(G02/G03)의 중심 좌표에만 사용합니다</code></p>
+<ul><li><b>줄 9</b> — 몇 번째 줄인지</li><li><b>[알람 문법]</b> — 알람 종류</li><li><b>→ 뒤의 문장</b> — 고치는 방법</li></ul>
+<h3>자주 만나는 알람</h3><ul><li>소수점 누락: <code>X10</code> → <code>X10.</code></li><li>% 또는 O번호 또는 프로그램 종료(M30/M02) 누락, 종료 뒤에 코드를 쓴 경우</li><li>같은 G/M코드를 한 블록에 두 번 쓴 경우</li><li>G41/G42 없이 D, G43 없이 H를 쓴 경우</li><li>M30 앞에 M05(주축 정지)·M09(절삭유 정지)를 빠뜨린 경우</li></ul></div>
+<div data-p="2" hidden><h3>프로그램의 기본 틀 (공통)</h3><p><code>%</code> → <code>O0001</code> → 본문 → <code>M30</code>(또는 <code>M02</code>) → <code>%</code> 순서입니다. O번호 줄에는 번호와 주석만 쓰고, 코드는 다음 줄부터 씁니다.</p>
+<h3>MCT (머시닝)</h3><ul><li><b>탭 알람:</b> 탭 공구는 G84 로만 가공합니다. G84 는 탭 공구에만 쓰고, 같은 위치에 탭보다 작은 드릴 구멍이 먼저 있어야 합니다.</li><li>좌표에는 소수점이 필요합니다. <code>X10.</code></li><li><code>G43 H04 Z50.</code> 처럼 <b>H는 G43과 같은 블록</b>에, <code>G41 D04</code> 처럼 <b>D는 G41/G42와 함께</b> 씁니다.</li><li>리지드 탭: <code>M29 S500</code> 를 <b>G84 바로 앞 블록</b>에 따로 씁니다.</li><li>고정 사이클은 <code>R점</code> 보다 <code>Z</code> 가 아래여야 하고, 끝나면 <code>G80</code>으로 취소합니다.</li><li><code>G28</code> 은 G91과 함께 <code>G91 G28 Z0.</code> 처럼 씁니다(G90 상태면 위험).</li></ul>
+<h3>CNC 선반</h3><ul><li>절대는 <code>X Z</code>, 증분은 <code>U W</code> 입니다. <span class="no"><b>G91은 쓰지 않습니다</b></span>(G코드 체계 A).</li><li><code>G28 U0. W0.</code> 처럼 증분으로 지령합니다.</li><li>정삭 <code>G70</code> 에는 노즈 R 보정 <code>G42</code>(내경은 G41)가 반드시 필요합니다. 황삭에는 필요하지 않습니다.</li><li>M30 앞에는 <code>M09</code>, <code>M05</code> 를 먼저 씁니다.</li></ul>
+<h3>쓸 수 없는 것</h3><ul><li>서브프로그램(M98/M99), G10 등 일부 코드는 지원하지 않습니다.</li></ul></div>
+<div data-p="3" hidden><h3>📏 치수 측정</h3><ul><li>가공이 끝나면 <code>📏 치수 측정</code> 을 눌러 측정 창을 엽니다. 평면도, 정면도, 우측면도에서 점(청록 네모)을 클릭해 치수를 잽니다.</li><li><code>R 측정</code> 은 둥근 윤곽을 클릭하면 반경을 계산합니다.</li><li>측정 창은 끌어서 옮기고 크기를 바꿀 수 있습니다. 새 탭이나 별도 창으로 띄워 도면과 나란히 볼 수 있습니다(파일을 직접 열어서 쓸 때).</li><li>평면도의 색은 엔드밀이 깎은 깊이별로 달라서, 단차를 구분할 수 있습니다.</li></ul>
+<h3>🔄 선반 공작물 뒤집기</h3><ul><li>뒷면 가공이 끝나고 프로그램이 <b>M00 에서 멈춰 있을 때</b> <code>🔄 공작물 뒤집기</code> 를 누르면 공작물을 돌려 물리고 앞면 가공을 이어서 실행합니다. M00은 정지만 하고, 뒤집기는 버튼을 눌렀을 때만 됩니다.</li></ul>
+<h3>🖥 화면 크기와 글씨 조절</h3><ul>
+<li><b>파란 막대를 끌어서 화면 크기 조절</b> — 코드창과 시뮬레이터 사이의 <b>세로 막대</b>를 좌우로, 시뮬레이터와 알람·상태창 사이의 <b>가로 막대</b>를 위아래로 끕니다. 수기 연습 때는 시뮬레이터를 줄이고 코드창과 알람 칸을 크게 쓰세요.</li>
+<li>막대를 <b>더블클릭</b>하면 원래 크기로 돌아옵니다. 조절한 크기는 기억됩니다.</li>
+<li><b>코드 글씨</b> — 코드 도구 줄 오른쪽의 <code>가−</code> / <code>가＋</code> 로 조절하거나 숫자를 직접 입력합니다(100%~400%, 처음은 200%).</li>
+<li><b>상태창 글씨</b> — 「재생」 줄 오른쪽의 <code>상태창 가−</code> / <code>가＋</code> 로 조절하거나 숫자를 직접 입력합니다(100%~400%). 화면 크기를 바꿔도 글씨 크기는 변하지 않고, 정한 값 그대로 유지됩니다.</li></ul>
+<h3>💾 저장과 이전 코드</h3><ul><li><code>저장</code> 을 누르면 저장할 폴더와 파일명을 직접 고를 수 있습니다(Chrome·Edge). 취소하면 저장하지 않습니다.</li><li><code>이전 코드</code> 는 마지막으로 자동 저장된 코드를 불러옵니다. 시작할 때 코드 칸은 항상 비어 있습니다.</li></ul>
+<h3>단축키와 기능</h3><ul><li><code>Ctrl+F</code> 코드 검색 · <code>P</code> 공구 경로 표시 켜기/끄기 · <code>Esc</code> 창 닫기</li><li><code>⇄ 코드 비교</code> — 이전에 짠 코드와 이번 코드의 차이를 색으로 봅니다.</li><li><code>⏱</code> 스톱워치/타이머로 연습 시간을 잴 수 있습니다.</li></ul>
+<p><small>※ 교육용 근사 모델이라 실제 제어기와 완전히 같지는 않습니다.</small></p></div>
+</div></div></div>
 <div id="cmpwin" hidden><div class="cmp-box"><div class="set-head"><strong>⇄ 수기 코드 비교 · 다른 부분을 색으로 표시</strong><button class="danger" onclick="toggleCompare(false)">닫기 ✕</button></div>
 <div class="cmp-in"><div><label><span>왼쪽 코드 <em id="cmpLN" style="font-weight:normal;color:#475569"></em></span><span><button onclick="cmpLoadCur()">현재 편집기 코드 가져오기</button> <button onclick="$('cmpFL').click()">📂 파일 불러오기</button><input type="file" id="cmpFL" hidden onchange="cmpFile('L',this)"></span></label><textarea id="cmpL" spellcheck="false" wrap="off" placeholder="파일을 불러오거나 코드를 붙여 넣기 (파일을 끌어다 놓아도 됩니다)"></textarea></div><div><label><span>오른쪽 코드 <em id="cmpRN" style="font-weight:normal;color:#475569"></em></span><span><button onclick="cmpLoadCur('R')">현재 편집기 코드 가져오기</button> <button onclick="$('cmpFR').click()">📂 파일 불러오기</button><input type="file" id="cmpFR" hidden onchange="cmpFile('R',this)"> <button onclick="$('cmpR').value='';$('cmpRN').textContent='';runCompare()">지우기</button></span></label><textarea id="cmpR" spellcheck="false" wrap="off" placeholder="파일을 불러오거나 코드를 붙여 넣기 (파일을 끌어다 놓아도 됩니다)"></textarea></div></div>
 <div class="cmp-bar"><button class="primary" onclick="runCompare()">비교하기</button><label title="의미 비교: 코드를 해석해 서식(띄어쓰기·N번호·대소문자·G01/F 생략)을 통일하고, 공구(T) 교환 구간끼리 마주 보게 놓고 실제 동작을 비교합니다">비교 방식 <select id="cmpMode" onchange="runCompare()"><option value="sem" selected>의미 비교 (공구 구간별 · 서식 무시)</option><option value="line">줄 비교</option></select></label><label><input type="checkbox" id="cmpLoose" checked onchange="runCompare()"> (줄 비교) N번호·공백·주석·대소문자·한 줄 안의 순서 차이는 무시</label><button onclick="cmpJump(-1)">▲ 이전 차이</button><button onclick="cmpJump(1)">▼ 다음 차이</button><span class="cmp-sum" id="cmpSum"></span><span class="cmp-lg"><span style="background:#fff3bf">다른 줄</span><span style="background:#ffd6d6">왼쪽에만 있음</span><span style="background:#d3f9d8">오른쪽에만 있음</span><span style="background:#ff6b6b;color:#fff">달라진 글자</span></span></div>
@@ -193,12 +249,12 @@ h1{font-size:17px}
 </div></div></div>
 <div id="lmwin" hidden><div class="mw-head"><strong>📏 선반 측정 창 · 도면 보기 (위: 단면 해칭 / 아래: 외형) + 정면도</strong>
 <label><input type="checkbox" id="lmSnap" checked> 스냅 점(□)</label>
-<button id="lmRad" onclick="lToggleRad()" title="단면도에서 둥근 윤곽을 클릭하면 반경(R)을 계산합니다">R 측정</button>
+<button id="lmRad" type="button" title="단면도에서 둥근 윤곽을 클릭하면 반경(R)을 계산합니다">R 측정</button>
 <label>치수 종류 <select id="lmDimMode"><option value="auto">자동</option><option value="h">수평</option><option value="v">수직</option><option value="al">정렬(사선)</option></select></label>
 <label title="정면도에 보여줄 Z 위치 (단면도 위쪽 붉은 탭을 끌어도 됩니다)">절단선 Z <input id="lmCutZ" type="number" step="0.1" onchange="lCutChanged()"></label>
 <label title="이 지름과 만나는 윤곽의 Z 위치를 알려줍니다">Ø 레벨 <input id="lmLvlD" type="number" step="0.1" onchange="lCutChanged()"></label>
 <label><input type="checkbox" id="lmMirror" checked onchange="MV.mirror=this.checked;lFitWin()"> 도면 보기(위·아래 대칭)</label>
-<button onclick="lFitWin()">축척 맞춤</button><button onclick="lClearPts()">측정점 지우기</button><button onclick="lMeasureUndo()">치수 되돌리기</button><button onclick="lClearMeasure()">치수 모두 지우기</button><button class="danger" onclick="lToggleMeasure(false)">닫기 ✕</button></div>
+<button onclick="lFitWin()">축척 맞춤</button><button onclick="lClearPts()">측정점 지우기</button><button onclick="lMeasureUndo()">치수 되돌리기</button><button onclick="lClearMeasure()">치수 모두 지우기</button><button id="lmClose" class="danger" type="button">닫기 ✕</button></div>
 <div class="mw-help">좌클릭: 점 2개 찍기(□ 근처는 자동 스냅 · 중심선 위/아래 모두 가능, 같은 Z 의 위·아래 점 = 지름 Ø) → 한 번 더 클릭해 치수선 위치 지정 · Esc: 취소 · Ctrl+Z: 되돌리기 · R 측정 버튼: 둥근 윤곽 클릭 → R 값 · 휠: 확대/축소 · 우클릭 드래그: 화면 이동 · 위쪽 붉은 탭 드래그: 절단선 Z 이동 · X 는 지름 값</div>
 <div class="lm-body"><div id="lmWrap"><canvas id="lmCanvas"></canvas></div><div class="lm-side"><div class="lm-fr"><canvas id="lmFront"></canvas></div><pre id="lmInfoBox"></pre></div></div></div>
 
@@ -244,111 +300,23 @@ h1{font-size:17px}
 <div class="main">
 <section class="editor">
 <div class="toolbar">
-<button onclick="loadExample()">예제 코드</button><button onclick="findOpen()" title="코드 검색 (Ctrl+F)">🔍 검색</button><button onclick="parseProgram()">코드 해석</button><button onclick="checkProgram()">코드 검사</button><button onclick="resetSimulation()">소재 복원</button><button onclick="saveFile()">저장</button><button onclick="openFile()">열기</button>
+<button onclick="loadExample()">예제 코드</button><button onclick="restoreSaved()" title="마지막으로 자동 저장된 코드를 불러옵니다">이전 코드</button><button onclick="findOpen()" title="코드 검색 (Ctrl+F)">🔍 검색</button><button onclick="checkProgram()">코드 검사</button><button onclick="saveFile()">저장</button><button onclick="openFile()">열기</button><span class="fsbox" title="코드 글씨 크기 (100%~400%)"><button onclick="codeFs(-10)" title="글씨 작게">가−</button><input id="fsPct" class="fsnum" type="number" min="100" max="400" step="10" value="200" title="숫자를 직접 입력하고 Enter (100~400)">%<button onclick="codeFs(10)" title="글씨 크게">가＋</button></span>
 <input id="fileInput" type="file" accept=".nc,.tap,.txt,.gcode" hidden onchange="readFile(event)">
 </div>
-<div class="codewrap"><div id="lnGutter"><div id="lnNums">1</div></div><pre id="synHL" aria-hidden="true"><code id="synIn"></code></pre><textarea id="code" spellcheck="false" wrap="off">%
-O0003 (T1 D10 POCKET / T2 CENTER / T3 D6.8 DRILL / T4 M8 TAP / T5 CHAMFER)
-G17 G40 G49 G54 G80 G90
-G91 G28 Z0.
-G90
-T01 M06
-S1800 M03
-G00 G43 H01 Z50.
-M08
-(POCKET 40X30 DEPTH 5 - TOOL CENTER PATH)
-G00 X20. Y25.
-G00 Z3.
-G01 Z-5. F150
-G01 X50. F300
-G01 Y33.
-G01 X20.
-G01 Y41.
-G01 X50.
-G01 Y45.
-G01 X20.
-G00 Z50.
-M09
-G91 G28 Z0.
-G90
-T02 M06
-S2000 M03
-G00 G43 H02 Z50.
-M08
-(CENTER DRILL 4 HOLES)
-G00 X10. Y10.
-G00 Z5.
-G98 G81 R2. Z-3. F100
-X60.
-Y60.
-X10.
-G80
-G00 Z50.
-M09
-G91 G28 Z0.
-G90
-T03 M06
-S1200 M03
-G00 G43 H03 Z50.
-M08
-(DRILL D6.8 X 4 HOLES)
-G00 X10. Y10.
-G00 Z5.
-G98 G83 R2. Z-20. Q5. F120
-X60.
-Y60.
-X10.
-G80
-G00 Z50.
-M09
-G91 G28 Z0.
-G90
-T04 M06
-S300 M03
-G00 G43 H04 Z50.
-M08
-(TAP M8 PITCH 1.25 - F = S x P)
-G00 X10. Y10.
-G00 Z5.
-G98 G84 R5. Z-16. F375
-X60.
-Y60.
-X10.
-G80
-G00 Z50.
-M09
-G91 G28 Z0.
-G90
-T05 M06
-S3000 M03
-G00 G43 H05 Z50.
-M08
-(OUTER EDGE CHAMFER C1 - TOOL CENTER PATH 2MM OUTSIDE EDGE, TIP Z-3.0)
-G00 X-2. Y-2.
-G00 Z5.
-G01 Z-3. F100
-G01 X72. F300
-G01 Y72.
-G01 X-2.
-G01 Y-2.
-G00 Z50.
-M09
-M05
-G91 G28 Z0.
-G90
-M30
-%</textarea><div id="alHLs"></div><div id="execHL" hidden></div><div id="findHLs"></div>
+<div class="codewrap"><div id="lnGutter"><div id="lnNums">1</div></div><pre id="synHL" aria-hidden="true"><code id="synIn"></code></pre><textarea id="code" spellcheck="false" wrap="off"></textarea><div id="alHLs"></div><div id="execHL" hidden></div><div id="findHLs"></div>
 <div id="findBar" hidden><input id="findIn" type="text" spellcheck="false" placeholder="검색 · :숫자 = 줄 이동" autocomplete="off"><span id="findCnt"></span><button type="button" id="findPrev" title="이전 (Shift+Enter)">▲</button><button type="button" id="findNext" title="다음 (Enter)">▼</button><label title="대소문자 구분"><input type="checkbox" id="findCase"> Aa</label><button type="button" id="findClose" title="닫기 (Esc)">✕</button></div></div>
 <div id="cycHint" hidden></div>
 <div class="status"><span id="status">준비 완료</span><span id="stats">0개 경로</span></div>
 </section>
+<div class="hsplit" id="hsplit" title="드래그: 코드창/시뮬레이터 너비 조절 · 더블클릭: 원래대로"></div>
 <section class="visual" id="mvisual">
-<div id="viewport"><div id="viewHelp">마우스 드래그: 회전 · 휠: 확대/축소 · 우클릭 드래그: 이동</div><div id="measurePanel" style="display:none;position:absolute;right:9px;top:9px;z-index:3;max-width:270px;background:#17202ceF;color:#fff;padding:9px 11px;border-radius:5px;font:12px/1.55 Consolas,monospace;white-space:pre-wrap;pointer-events:none">측정 모드
+<div id="viewport"><div id="coolBadge" class="cool off vcool">💧 절삭유 OFF</div><div id="viewHelp">마우스 드래그: 회전 · 휠: 확대/축소 · 우클릭 드래그: 이동</div><div id="measurePanel" style="display:none;position:absolute;right:9px;top:9px;z-index:3;max-width:270px;background:#17202ceF;color:#fff;padding:9px 11px;border-radius:5px;font:12px/1.55 Consolas,monospace;white-space:pre-wrap;pointer-events:none">측정 모드
 첫 번째 점을 선택하세요.</div><div id="legend">초록: 절삭 경로 · 빨강: 급속 이동 · 원점 화살표: X(빨강) Y(초록) Z(파랑) = G54</div></div>
 <div class="controls">
-<button class="primary" onclick="play()">▶ 재생</button><button onclick="pause()">❚❚ 일시정지</button><button onclick="step()">한 블록</button><button class="danger" onclick="resetSimulation()">■ 처음부터</button><button id="pathBtn" class="pathbtn" title="공구 이동 경로(빨간 급속선·절삭선) 표시 켜기/끄기 — 단축키 P" onclick="togglePath()">〰 경로</button><button id="measureBtn" onclick="toggleMeasure()">📏 치수 측정</button><button onclick="clearMeasurement()">측정 초기화</button>
+<button class="primary" onclick="play()">▶ 재생</button><button onclick="pause()">❚❚ 일시정지</button><button onclick="step()">한 블록</button><button class="danger" onclick="resetSimulation()">■ 처음부터</button><button id="pathBtn" class="pathbtn" title="공구 이동 경로(빨간 급속선·절삭선) 표시 켜기/끄기 — 단축키 P" onclick="togglePath()">〰 경로</button><button id="measureBtn" onclick="toggleMeasure()">📏 치수 측정</button>
 <label style="font-size:12px">속도 <input id="speed" type="range" min="1" max="10" value="5"></label>
 <label style="font-size:12px">표시 <input id="progress" type="range" min="0" max="1000" value="0" oninput="seekProgress(this.value)"></label>
+<span class="fsbox" style="color:#334155" title="상태창 글씨 크기 (100%~400%) — 창 크기를 바꿔도 글씨는 변하지 않습니다">상태창 <button onclick="statFs(-10)">가−</button><input class="sfPct fsnum" type="number" min="100" max="400" step="10" value="100" title="숫자를 직접 입력하고 Enter (100~400)">%<button onclick="statFs(10)">가＋</button></span>
 </div>
 <div id="mwin" hidden>
 <div class="mw-head"><strong>측정 창 · 3각법 투상 (평면도 · 정면도 · 우측면도)</strong>
@@ -374,8 +342,9 @@ M30
 <canvas id="secCanvas"></canvas>
 <div id="secInfo"></div>
 </div>
-<div class="readout"><div id="block">대기 중</div><div id="coords">X0.000 Y0.000 Z0.000</div><div id="toolinfo">공구: T01 평 엔드밀 · Ø10 mm</div><div id="coolBadge" class="cool off">💧 절삭유 OFF</div></div>
-<div id="report">※ 시뮬레이션은 학습용 근사 모델입니다. 실제 CNC 기계의 제어기별 해석, 공구 보정, 충돌 및 절삭 조건을 대체하지 않습니다.</div>
+<div class="vsplit" title="드래그: 시뮬레이터 화면/상태창 높이 조절 · 더블클릭: 원래대로"></div>
+<div class="statarea"><div class="readout"><div id="block">대기 중</div><div id="coords">X0.000 Y0.000 Z0.000</div><div id="toolinfo">공구: T01 평 엔드밀 · Ø10 mm</div></div>
+<div id="report">※ 시뮬레이션은 학습용 근사 모델입니다. 실제 CNC 기계의 제어기별 해석, 공구 보정, 충돌 및 절삭 조건을 대체하지 않습니다.</div></div>
 </section>
 <section class="visual" id="lvisual" hidden>
 <div class="vbar"><span>화면</span><button id="lvboth" class="on" onclick="lView('both')">2D + 3D</button><button id="lv2d" onclick="lView('2d')">2D 단면</button><button id="lv3d" onclick="lView('3d')">3D</button>
@@ -384,15 +353,17 @@ M30
 <label title="황삭·정삭·홈·나사·드릴 가공을 색으로 구별합니다"><input type="checkbox" id="lColor" checked> 가공 색상</label><span id="lLegend" class="llegend"></span>
 <label title="3D 에서 1/4 를 잘라 내부 단면을 보여줍니다"><input type="checkbox" id="lCut3d"> 3D 1/4 단면</label>
 <button onclick="lFit();l3dFit()">화면 맞춤</button></div>
-<div id="lstage"><div id="l2dwrap" class="lw"><canvas id="lCanvas"></canvas><div class="lhelp">2D 단면 · 드래그: 이동 · 휠: 확대/축소 · X 는 지름 표시</div><div id="lHover"></div></div>
+<div id="lstage"><div id="lcool" class="cool off vcool">💧 절삭유 OFF</div><div id="l2dwrap" class="lw"><canvas id="lCanvas"></canvas><div class="lhelp">2D 단면 · 드래그: 이동 · 휠: 확대/축소 · X 는 지름 표시</div><div id="lHover"></div></div>
 <div id="l3dwrap" class="lw"><div id="l3d"></div><div class="lhelp">3D · 드래그: 회전 · 휠: 확대 · 우클릭/Shift 드래그: 이동</div></div></div>
 <div class="controls">
-<button class="primary" onclick="play()">▶ 재생</button><button onclick="pause()">❚❚ 일시정지</button><button onclick="step()">한 블록</button><button class="danger" onclick="resetSimulation()">■ 처음부터</button><button id="lPathBtn" class="pathbtn" title="공구 이동 경로(빨간 급속선·절삭선) 표시 켜기/끄기 — 단축키 P" onclick="togglePath()">〰 경로</button><button id="lMeasureBtn" onclick="lToggleMeasure()">📏 치수 측정</button><button id="lFlipBtn" class="flip" onclick="lFlip()" title="프로그램이 M00 에서 멈춰 있을 때 누르면 공작물을 180° 돌려 물리고, 그 뒤 코드(앞면 가공)를 이어서 실행합니다. M00 이 아닌 곳에서 누르면 별도 공정(새 프로그램)으로 뒤집습니다">🔄 공작물 뒤집기</button><button id="lUnflipBtn" onclick="lUnflip()" title="이전 공정(원래 방향)으로 돌아갑니다" disabled>↩ 되돌리기</button><span id="lOpBadge" title="현재 공정">공정 1 · 앞면 가공</span><button onclick="lClearMeasure()">측정 초기화</button>
+<button class="primary" onclick="play()">▶ 재생</button><button onclick="pause()">❚❚ 일시정지</button><button onclick="step()">한 블록</button><button class="danger" onclick="resetSimulation()">■ 처음부터</button><button id="lPathBtn" class="pathbtn" title="공구 이동 경로(빨간 급속선·절삭선) 표시 켜기/끄기 — 단축키 P" onclick="togglePath()">〰 경로</button><button id="lMeasureBtn" onclick="lToggleMeasure()">📏 치수 측정</button><button id="lFlipBtn" class="flip" onclick="lFlip()" title="프로그램이 M00 에서 멈춰 있을 때 누르면 공작물을 180° 돌려 물리고, 그 뒤 코드(앞면 가공)를 이어서 실행합니다. M00 이 아닌 곳에서 누르면 별도 공정(새 프로그램)으로 뒤집습니다">🔄 공작물 뒤집기</button><button id="lUnflipBtn" onclick="lUnflip()" title="이전 공정(원래 방향)으로 돌아갑니다" disabled>↩ 되돌리기</button><span id="lOpBadge" title="현재 공정">공정 1 · 앞면 가공</span>
 <label style="font-size:12px">속도 <input id="lSpeed" type="range" min="1" max="10" value="5"></label>
 <label style="font-size:12px">표시 <input id="lProgress" type="range" min="0" max="1000" value="0" oninput="seekProgress(this.value)"></label>
+<span class="fsbox" style="color:#334155" title="상태창 글씨 크기 (100%~400%) — 창 크기를 바꿔도 글씨는 변하지 않습니다">상태창 <button onclick="statFs(-10)">가−</button><input class="sfPct fsnum" type="number" min="100" max="400" step="10" value="100" title="숫자를 직접 입력하고 Enter (100~400)">%<button onclick="statFs(10)">가＋</button></span>
 </div>
-<div class="readout"><div id="lblock">대기 중</div><div id="lcoords">X--- Z---</div><div id="ltoolinfo">공구: 미선택</div><div id="lcool" class="cool off">💧 절삭유 OFF</div></div>
-<div id="lreport">준비 완료</div>
+<div class="vsplit" title="드래그: 시뮬레이터 화면/상태창 높이 조절 · 더블클릭: 원래대로"></div>
+<div class="statarea"><div class="readout"><div id="lblock">대기 중</div><div id="lcoords">X--- Z---</div><div id="ltoolinfo">공구: 미선택</div></div>
+<div id="lreport">준비 완료</div></div>
 </section>
 </div>
 </div>
@@ -451,16 +422,17 @@ function init3D(){
   renderer = new THREE.WebGLRenderer({antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(host.clientWidth, host.clientHeight);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; host.appendChild(renderer.domElement);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x667788, 1.25));
-  const light = new THREE.DirectionalLight(0xffffff, 1.25); light.position.set(90, 120, 100); light.castShadow = true;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x667788, 0.8));
+  const light = new THREE.DirectionalLight(0xffffff, 0.7); light.position.set(90, 120, 100); light.castShadow = true;
   light.shadow.camera.left = -160; light.shadow.camera.right = 160; light.shadow.camera.top = 160; light.shadow.camera.bottom = -160;
-  light.shadow.camera.near = 1; light.shadow.camera.far = 500; light.shadow.mapSize.set(1024, 1024);
+  light.shadow.camera.near = 1; light.shadow.camera.far = 500; light.shadow.mapSize.set(2048, 2048);
+  light.shadow.bias = -0.0006; light.shadow.normalBias = 0.5; light.shadow.radius = 3;   // 소재 윗면의 동심원 줄무늬(그림자 계단 현상) 방지
   scene.add(light);
   floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({color:0x8797a6, roughness:.9}));
   floorMesh.rotation.x = -Math.PI/2; floorMesh.receiveShadow = true; scene.add(floorMesh);
-  gridHelper = new THREE.GridHelper(300, 30, 0x607080, 0x9aa8b5); scene.add(gridHelper);
-  stockMat = new THREE.MeshStandardMaterial({color:0x8da9bd, metalness:.08, roughness:.48, side:THREE.DoubleSide});
-  stockTopMat = new THREE.MeshStandardMaterial({color:0xffffff, vertexColors:true, metalness:.08, roughness:.48, side:THREE.DoubleSide});   // 윗면: 정점 색상(챔퍼 표시)
+  gridHelper = new THREE.GridHelper(300, 30, 0x8494a4, 0xa7b4c1); scene.add(gridHelper);
+  stockMat = new THREE.MeshStandardMaterial({color:0x8da9bd, metalness:0, roughness:.78, side:THREE.DoubleSide});
+  stockTopMat = new THREE.MeshStandardMaterial({color:0xd8dfe6, vertexColors:true, metalness:0, roughness:.78, side:THREE.DoubleSide});   // 윗면: 정점 색상(챔퍼 표시)
   pathGroup = new THREE.Group(); scene.add(pathGroup);
   fixtureGroup = new THREE.Group(); scene.add(fixtureGroup);
   originGroup = new THREE.Group(); scene.add(originGroup);
@@ -494,7 +466,8 @@ function resize3D(){
   if(!renderer) return;
   const w = $("viewport").clientWidth, h = $("viewport").clientHeight;
   if(!w || !h) return;
-  camera.aspect = w/h; camera.updateProjectionMatrix(); renderer.setSize(w, h); needsRender = true;
+  camera.aspect = w/h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
+  renderer.render(scene, camera); needsRender = false;   // 크기를 바꾼 같은 순간에 바로 다시 그려서 깜빡임 방지
 }
 function updateCamera(){
   const p = orbit.phi, t = orbit.theta, r = orbit.radius;
@@ -554,7 +527,7 @@ function updateSpindleRig(){
 }
 function setCoolant(on){
   on = !!on;
-  const b = $("coolBadge"); if(b){ b.className = "cool " + (on ? "on" : "off"); b.textContent = on ? "💧 절삭유 ON (M08)" : "💧 절삭유 OFF" }
+  const b = $("coolBadge"); if(b){ b.className = "cool vcool " + (on ? "on" : "off"); b.textContent = on ? "💧 절삭유 ON (M08)" : "💧 절삭유 OFF" }
   if(coolHeadMat) coolHeadMat.emissive.setHex(on ? 0x00c8f0 : 0x000000);
   if(on === coolOn) return;
   coolOn = on; updateSpindleRig(); if(on) updateCoolant(0, 0); else if(coolGroup) coolGroup.visible = false;
@@ -806,7 +779,7 @@ function rebuildStockMesh(){
     stockGeo.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(w*hh*3), 3));
     stockGeo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(w*hh*3), 3));
     stockGeo.userData = {w, hh};
-    if(!stockMesh){ stockMesh = new THREE.Mesh(stockGeo, stockTopMat); stockMesh.castShadow = true; stockMesh.receiveShadow = true; stockMesh.frustumCulled = false; scene.add(stockMesh) }
+    if(!stockMesh){ stockMesh = new THREE.Mesh(stockGeo, stockTopMat); stockMesh.castShadow = true; stockMesh.receiveShadow = false; stockMesh.frustumCulled = false; scene.add(stockMesh) }
     else stockMesh.geometry = stockGeo;
   }
   const pos = stockGeo.attributes.position.array, nor = stockGeo.attributes.normal.array, col = stockGeo.attributes.color.array, tag = stock.tag;
@@ -874,7 +847,7 @@ function rebuildSkirt(){
   tri(P(0,0,false), P(nx,0,false), P(nx,ny,false), [0,-1,0]); tri(P(0,0,false), P(nx,ny,false), P(0,ny,false), [0,-1,0]);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
-  if(!skirtMesh){ skirtMesh = new THREE.Mesh(geo, stockMat); skirtMesh.castShadow = true; skirtMesh.receiveShadow = true; skirtMesh.frustumCulled = false; scene.add(skirtMesh) }
+  if(!skirtMesh){ skirtMesh = new THREE.Mesh(geo, stockMat); skirtMesh.castShadow = true; skirtMesh.receiveShadow = false; skirtMesh.frustumCulled = false; scene.add(skirtMesh) }
   else { skirtMesh.geometry.dispose(); skirtMesh.geometry = geo }
 }
 
@@ -1280,14 +1253,14 @@ function parseProgram(){
         err(ln, "007", `수치 오류: ${L}${str} 에 소수점(.)이 없습니다 → ${L}${str}. 처럼 입력하세요 (${v === 0 ? "값은 0 이지만 좌표에는 소수점을 붙여야 합니다" : fanuc ? "Fanuc 규칙으로 " + v/1000 + "mm 로 해석" : "실제 Fanuc 기계는 " + v/1000 + "mm 로 읽습니다"})`);
         if(fanuc) v = v/1000;
       }
-      if("TMHDS".includes(L) && str.includes(".")) err(ln, "007", `수치 오류: ${L} 어드레스에는 소수점을 쓸 수 없습니다 (${L}${str})`);
+      if("TMHDS".includes(L) && str.includes(".")) err(ln, "007", `수치 오류: ${L} 어드레스에는 소수점을 쓸 수 없습니다 (${L}${str}) → ${L}${str.split(".")[0]} 처럼 정수로 입력하세요`);
       out[L] = v;
     }
     const rest = s.replace(re, " ").replace(/\s+/g, "");
     if(rest){
       const bad = [...new Set(rest.match(/[A-Z]/g) || [])].filter(c => !"GMTSFXYZIJKRQPDHL".includes(c));
       if(bad.length) err(ln, "009", `사용할 수 없는 어드레스: ${bad.join(", ")} (이 시뮬레이터는 3축 G/M/T/S/F/X/Y/Z/I/J/K/R/Q/P/D/H 만 지원)`);
-      else err(ln, "문법", `해석할 수 없는 문자 "${rest}" (어드레스 뒤에 숫자가 없거나 숫자 형식 오류)`);
+      else err(ln, "문법", `해석할 수 없는 문자 "${rest}"  (어드레스 뒤에 숫자가 없거나 숫자 형식 오류) → 예: G01 X10. F100.`);
     }
     return out;
   }
@@ -1298,7 +1271,25 @@ function parseProgram(){
     else if(compOn && cancelPending){ e.cancel = {s:compSideLast, r:compR}; compOn = false; cancelPending = false }
     else if(compOn) e.comp = {s:compSideLast, r:compR};
   }
+  // 탭 검사용: 드릴(센터드릴 제외)이 수직으로 파고든 위치·깊이·지름
+  const drillHoles = [];
+  const tNo = () => "T" + String(activeTool).padStart(2, "0");
+  function noteDrill(dest, cut){
+    const t = tools[activeTool];
+    if(cut && t && t.kind === "drill" && dest.z < z && Math.hypot(dest.x - x, dest.y - y) < 1e-6) drillHoles.push({x:dest.x, y:dest.y, z:dest.z, dia:t.dia});
+  }
+  function chkPilot(ln, p, depth){
+    const dia = tools[activeTool].dia;
+    const at = drillHoles.filter(h => Math.hypot(h.x - p.x, h.y - p.y) <= .1 && h.dia < dia);
+    const where = `X${+p.x.toFixed(3)} Y${+p.y.toFixed(3)}`;
+    if(!at.length) err(ln, "탭", `${where} 위치에 기초 드릴 구멍이 없습니다 → 탭 전에 같은 위치를 탭 지름 ${dia}mm 보다 작은 드릴로 먼저 가공하세요 (센터드릴만으로는 안 됨)`);
+    else {
+      const deep = Math.min(...at.map(h => h.z));
+      if(deep > depth + EPS && deep > -stock.z + EPS) err(ln, "탭", `${where} 의 기초 드릴 깊이 Z${deep} 가 탭 깊이 Z${depth} 보다 얕습니다 → 드릴을 탭 깊이 이상으로 가공하세요`);
+    }
+  }
   function lineTo(dest, o){
+    noteDrill(dest, o.cut);
     const e = {k:"L", x1:x, y1:y, z1:z, x2:dest.x, y2:dest.y, z2:dest.z, line:o.line, raw:o.raw, rapid:!!o.rapid, cut:!!o.cut, cycle:o.cycle || null, tool:activeTool, feed, zOff:0, ignoreCol:!!o.ignoreCol};
     if(!o.noComp) tag(e);
     elems.push(e); x = dest.x; y = dest.y; z = dest.z;
@@ -1309,12 +1300,12 @@ function parseProgram(){
     if(w.I !== undefined || w.J !== undefined){ cx = sx + (w.I || 0); cy = sy + (w.J || 0) }
     else if(w.R !== undefined){
       const dx = ex - sx, dy = ey - sy, d = Math.hypot(dx, dy), r = Math.abs(w.R);
-      if(d < 1e-6){ err(ln, "022", "R 지정 원호는 시점=종점일 수 없습니다 (I/J 사용)"); return null }
-      if(d > 2*r + 1e-6){ err(ln, "020", `원호 반경 R${r} 이(가) 시점-종점 거리의 절반(${(d/2).toFixed(3)})보다 작아 원호를 만들 수 없습니다`); return null }
+      if(d < 1e-6){ err(ln, "022", "R 지정 원호는 시점=종점일 수 없습니다 → 전원(360°)은 I/J 로 지령하세요 (예: G02 I10. J0 F100.)"); return null }
+      if(d > 2*r + 1e-6){ err(ln, "020", `원호 반경 R${r} 이(가) 시점-종점 거리의 절반(${(d/2).toFixed(3)})보다 작아 원호를 만들 수 없습니다 → R 을 더 크게 하거나 끝점을 고치세요 (예: 시점→종점 거리가 20 이면 R 은 10 이상)`); return null }
       const h = Math.sqrt(Math.max(0, r*r - d*d/4)), mx = (sx + ex)/2, my = (sy + ey)/2;
       const sgn = (cw ? -1 : 1)*(w.R < 0 ? -1 : 1);
       cx = mx + sgn*h*(-dy/d); cy = my + sgn*h*(dx/d);
-    } else { err(ln, "022", `원호 지령(G0${cw ? 2 : 3})에 반경 R 또는 중심 I/J 가 없습니다`); return null }
+    } else { err(ln, "022", `원호 지령(G0${cw ? 2 : 3})에 반경 R 또는 중심 I/J 가 없습니다 (예: G02 X20. Y0. R10. F100. 또는 G02 X20. Y0. I10. J0 F100.)`); return null }
     const R = Math.hypot(sx - cx, sy - cy), rEnd = Math.hypot(ex - cx, ey - cy);
     if(Math.abs(R - rEnd) > .02) err(ln, "020", `원호 시점 반경(${R.toFixed(3)})과 종점 반경(${rEnd.toFixed(3)})이 다릅니다 (I/J 또는 끝점 좌표 확인)`);
     const a0 = Math.atan2(sy - cy, sx - cx), a1 = Math.atan2(ey - cy, ex - cx);
@@ -1347,7 +1338,7 @@ function parseProgram(){
     if(!/\bS\s*[-+]?[0-9.]+/.test(body(idx))) err(ln, "문법", "M29 블록에 주축 회전수 S 값이 없습니다 → M29 S____ 로 지령하세요 (예: M29 S500)");
     if(/\bG0*[78]4\b/.test(body(idx))){ err(ln, "문법", "M29 가 G84 와 같은 블록에 있습니다 → M29 S____ 는 G84 바로 앞 블록에 따로 지령하세요"); return }
     let j = idx + 1; while(j < lines.length && (body(j) === "" || body(j) === "%")) j++;
-    if(j >= lines.length || !/\bG0*[78]4\b/.test(body(j))) err(ln, "문법", "M29 바로 다음 블록에 G84 가 없습니다 → 리지드 탭은 M29 S____ 바로 다음 블록에서 G84 를 지령해야 합니다 (G84 뒤에 쓴 M29 는 적용되지 않습니다)");
+    if(j >= lines.length || !/\bG0*[78]4\b/.test(body(j))) err(ln, "문법", "M29 바로 다음 블록에 G84 가 없습니다 → 리지드 탭은 M29 S____ 바로 다음 블록에서 G84 를 지령해야 합니다 (예: M29 S500 / G84 R3. Z-10. F500.) — G84 뒤에 쓴 M29 는 적용되지 않습니다");
   };
   lines.forEach((raw, idx) => {
     const ln = idx + 1;
@@ -1388,14 +1379,14 @@ function parseProgram(){
     }
     for(const [nm, grp] of G_GROUPS){
       const hit = [...new Set(gs.filter(g => grp.includes(g)))];
-      if(hit.length > 1) err(ln, "010", `같은 그룹(${nm}) G코드를 한 블록에 함께 지령했습니다: ${hit.map(g => "G" + String(g).padStart(2, "0")).join(", ")}`);
+      if(hit.length > 1) err(ln, "010", `같은 그룹(${nm}) G코드를 한 블록에 함께 지령했습니다: ${hit.map(g => "G" + String(g).padStart(2, "0")).join(", ")} → 그룹당 하나만 쓰세요 (예: G90 G54 G17 은 가능, G90 G91 은 불가)`);
     }
     for(const [nm, grp] of M_GROUPS){
       const hit = [...new Set(ms.filter(m => grp.includes(m)))];
-      if(hit.length > 1) err(ln, "010", `같은 그룹(${nm}) M코드를 한 블록에 함께 지령했습니다: ${hit.map(m => "M" + String(m).padStart(2, "0")).join(", ")}`);
+      if(hit.length > 1) err(ln, "010", `같은 그룹(${nm}) M코드를 한 블록에 함께 지령했습니다: ${hit.map(m => "M" + String(m).padStart(2, "0")).join(", ")} → 그룹당 하나만 쓰세요 (예: M03 M08 은 가능, M03 M05 는 불가)`);
     }
     if(w.S !== undefined) spindleSet = true;
-    if(ms.some(m => m === 3 || m === 4) && !spindleSet) err(ln, "문법", "주축 회전(M03/M04)을 지령했지만 회전수 S 가 지정되지 않았습니다");
+    if(ms.some(m => m === 3 || m === 4) && !spindleSet) err(ln, "문법", "주축 회전(M03/M04)을 지령했지만 회전수 S 가 지정되지 않았습니다 → S 를 먼저 지령하세요 (예: S1800 M03)");
 
     // --- G41/G42/G40 공구경로 보정 모달 ---
     if(gs.includes(40)){
@@ -1409,12 +1400,12 @@ function parseProgram(){
       if(w.D !== undefined){ compD = Math.trunc(w.D); dSeen = true }
       if(!dSeen) err(ln, "030", "G41/G42 에 D 오프셋 번호가 없습니다 (예: G41 D01 X5.)");
       if(!Number.isInteger(compD) || !dOffsets.hasOwnProperty(compD)){
-        err(ln, "030", `D 오프셋 번호가 유효하지 않습니다: D${w.D === undefined ? "가 없습니다 (G41/G42 는 D 번호 필요)" : w.D}`);
+        err(ln, "030", `D 오프셋 번호가 유효하지 않습니다: D${w.D === undefined ? "가 없습니다 (G41/G42 는 D 번호 필요)" : w.D} (예: G41 D01 X10. Y10.)`);
         compSide = 0; startPending = false;
       } else {
         if(!(dOffsets[compD] > 0)) warn(ln, `D${String(compD).padStart(2,"0")} 보정 반경이 0입니다`);
         if(!compOn) startPending = true;
-        else if(sd !== compSideLast){ err(ln, "041", "G41/G42 를 바꾸기 전에 G40 으로 보정을 취소해야 합니다"); compSideLast = sd }
+        else if(sd !== compSideLast){ err(ln, "041", "G41/G42 를 바꾸기 전에 G40 으로 보정을 취소해야 합니다 (예: G40 G01 X0. Y0. → 다음에 G42 D01 ...)"); compSideLast = sd }
         compSide = sd; cancelPending = false; compR = dOffsets[compD];
         compCmd = true; compCmdLn = ln; compMoved = false;
       }
@@ -1470,7 +1461,7 @@ function parseProgram(){
       if(m === 9) coolant = false;
       if(m === 0) stopLines.push(ln);
       if(m === 6){
-        if(w.T === undefined && !pendingTool) err(ln, "문법", "M06 공구 교환인데 T 번호가 지령되지 않았습니다");
+        if(w.T === undefined && !pendingTool) err(ln, "문법", "M06 공구 교환인데 T 번호가 지령되지 않았습니다 → 예: T01 M06");
         else if(!tools[pendingTool]) err(ln, "문법", `T${String(pendingTool).padStart(2,"0")} 은(는) 공구 테이블에 없습니다 (공구 교환 안 됨)`);
         else activeTool = pendingTool;
       }
@@ -1484,12 +1475,12 @@ function parseProgram(){
     if(compCmd && !gs.includes(40) && (w.X !== undefined || w.Y !== undefined || w.I !== undefined || w.J !== undefined)) compMoved = true;
     // --- R 지정 원호는 종점이 있어야 한다 (전원은 I/J 로 지령) ---
     if((gs.includes(2) || gs.includes(3)) && w.R !== undefined && w.X === undefined && w.Y === undefined && w.Z === undefined)
-      err(ln, "020", "원호(G02/G03)에 종점(X/Y)이 없습니다 → R 지정 원호는 종점이 필요합니다 (전원은 I/J 로 지령)");
+      err(ln, "020", "원호(G02/G03)에 종점(X/Y)이 없습니다 → R 지정 원호는 종점이 필요합니다 (예: G02 X20. Y10. R10. F100. / 전원은 G02 I10. J0 F100.)");
     // --- H 번호는 G43 과 함께 써야 한다 ---
     if(w.H !== undefined && !gs.includes(43)) err(ln, "문법", `H${semP2(w.H)} 가 G43 없이 지령되었습니다 → H 는 G43 H__ Z__ 처럼 길이 보정(G43)과 같은 블록에서 사용합니다`);
     // --- G43 공구 길이 보정 ---
     if(gs.includes(43)){
-      if(w.H === undefined) err(ln, "문법", "G43 에 H 번호(공구 길이 보정 번호)가 없습니다");
+      if(w.H === undefined) err(ln, "문법", "G43 에 H 번호(공구 길이 보정 번호)가 없습니다 → 예: G43 H01 Z50.");
       if(w.Z === undefined) err(ln, "027", "G43 블록에 Z 축 이동이 없습니다 (예: G43 H01 Z100.)");
       if(!activeTool) err(ln, "공구번호", "공구가 장착되기 전에 G43 을 지령했습니다 → 먼저 T 번호와 M06 으로 공구를 교환하세요");
       else if(w.H !== undefined && Math.trunc(w.H) !== activeTool){
@@ -1525,18 +1516,18 @@ function parseProgram(){
       if(w.Q !== undefined) cycleQ = Math.abs(w.Q) || null;
       if(w.P !== undefined) cycleP = w.P;
       if(cycCode && !hasAxis){                               // 사이클 지령 블록인데 R/Z 가 없으면 알람
-        if(cycleR === null) err(ln, "문법", `G${cycle} 고정 사이클에 R(R점) 값이 없습니다`);
-        if(cycleZ === null) err(ln, "문법", `G${cycle} 고정 사이클에 Z(구멍 깊이) 값이 없습니다`);
+        if(cycleR === null) err(ln, "문법", `G${cycle} 고정 사이클에 R(R점) 값이 없습니다 (예: G${cycle} R2. Z-10. F100.)`);
+        if(cycleZ === null) err(ln, "문법", `G${cycle} 고정 사이클에 Z(구멍 깊이) 값이 없습니다 (예: G${cycle} R2. Z-10. F100.)`);
       }
       if(!hasAxis) return;                                   // 사이클 설정만 한 블록
-      if(cycleR === null) err(ln, "문법", `G${cycle} 고정 사이클에 R(R점) 값이 없습니다`);
-      if(cycleZ === null) err(ln, "문법", `G${cycle} 고정 사이클에 Z(구멍 깊이) 값이 없습니다`);
+      if(cycleR === null) err(ln, "문법", `G${cycle} 고정 사이클에 R(R점) 값이 없습니다 (예: G${cycle} R2. Z-10. F100.)`);
+      if(cycleZ === null) err(ln, "문법", `G${cycle} 고정 사이클에 Z(구멍 깊이) 값이 없습니다 (예: G${cycle} R2. Z-10. F100.)`);
       if(cycleR === null || cycleZ === null) return;
       if(cycleZ >= cycleR - EPS){ err(ln, "문법", `G${cycle} 구멍 깊이 Z${cycleZ} 가 R점(R${cycleR}) 보다 낮지 않습니다 → Z 는 R점보다 아래(더 작은 값)여야 가공됩니다`); return }
       if(cycleZ >= -EPS) warn(ln, `G${cycle} 구멍 깊이 Z${cycleZ} 는 소재 윗면(Z0) 위치라 실제로 가공되지 않습니다 → 의도한 깊이가 맞는지 확인하세요`);
       if(cycleZ < -stock.z - underVal() - EPS) warn(ln, `구멍 깊이 Z${cycleZ} 가 소재 두께 ${stock.z}mm + 하부 여유 ${underVal()}mm 보다 깊습니다 → 바이스/테이블 충돌 위험`);
-      if(!spindle) warn(ln, "주축 회전(M03/M04) 없이 사이클을 실행합니다");
-      if(feed <= 0 && !cycFAlarmed) err(ln, "011", `이송속도 F 가 지정되지 않았습니다 (G${cycle})`);
+      if(!spindle) err(ln, "M코드", `주축이 회전하지 않는 상태에서 G${cycle} 사이클을 실행했습니다 → 사이클 앞에서 S 와 M03(또는 M04)로 주축을 먼저 회전시키세요`);
+      if(feed <= 0 && !cycFAlarmed) err(ln, "011", `이송속도 F 가 지정되지 않았습니다 (G${cycle}) → 예: G${cycle} R2. Z-10. F100.`);
       if(cycle === 82 && !(cycleP > 0)){ err(ln, "문법", "G82 에 드웰 시간 P 값이 없거나 0 입니다 (예: G82 R2. Z-5. P1000 F100.)"); return }
       if((cycle === 83 || cycle === 73) && !cycleQ){ err(ln, "문법", `G${cycle} 에 펙 깊이 Q 값이 없거나 0 입니다 (예: G${cycle} R2. Z-30. Q4. F150.)`); return }
       if(!tools[activeTool]) err(ln, "문법", "공구가 장착되지 않았습니다 (M06 공구 교환 확인)");
@@ -1545,6 +1536,10 @@ function parseProgram(){
       if(reps < 1) return;
       for(let rp = 0; rp < reps; rp++){
       const dest = target();
+      const tl = tools[activeTool];
+      if(tl && tl.type === "tap" && cycle !== 84) err(ln, "탭", `탭 공구(${tNo()})로 G${cycle} 을(를) 지령했습니다 → 탭 가공은 G84 를 사용하세요 (이송 F = 피치 × 회전수)`);
+      if(tl && tl.type !== "tap" && cycle === 84) err(ln, "탭", `탭이 아닌 공구(${tNo()} ${tl.name})로 G84 를 지령했습니다 → M06 으로 탭 공구를 교환하세요`);
+      if(tl && tl.type === "tap" && cycle === 84) chkPilot(ln, dest, cycleZ);
       // 고정 사이클 내부의 위치 이동도 사이클 경로로 표시한다.
       // G83의 펙 후퇴/재접근은 구멍 내부를 통과하므로 일반 G00 충돌 검사와 분리한다.
       if(Math.hypot(dest.x - x, dest.y - y) > EPS) lineTo({x:dest.x, y:dest.y, z}, {line:ln, raw, rapid:true, cycle, ignoreCol:cycle === 83 || cycle === 73, noComp:true});
@@ -1580,10 +1575,11 @@ function parseProgram(){
     const dest = target();
     let cut = motion !== 0 && (dest.z < -EPS || z < -EPS);
     if(motion !== 0){
-      if(feed <= 0) err(ln, "011", `이송속도 F 가 지정되지 않았습니다 (G0${motion})`);
-      if(cut && !spindle) warn(ln, "주축 회전(M03/M04) 없이 절삭 이동을 합니다");
+      if(feed <= 0) err(ln, "011", `이송속도 F 가 지정되지 않았습니다 (G0${motion}) → 예: G01 X10. F100.`);
+      if(cut && !spindle) err(ln, "M코드", `주축이 회전하지 않는 상태에서 절삭 이송(G0${motion})을 했습니다 → 절삭 전에 S 와 M03(또는 M04)로 주축을 먼저 회전시키세요`);
       if(cut && !tools[activeTool]){ err(ln, "문법", "공구가 장착되지 않았습니다 (M06 공구 교환 확인)"); cut = false }
     }
+    if(cut && tools[activeTool] && tools[activeTool].type === "tap") err(ln, "탭", `탭 공구(${tNo()})로 G0${motion} 절삭 이송을 했습니다 → 탭은 G84 사이클로만 가공합니다`);
     const sx0 = x, sy0 = y;
     let lastEl;
     if(motion === 2 || motion === 3) lastEl = arcTo(dest, w, motion === 2, ln, raw, cut);
@@ -1594,9 +1590,9 @@ function parseProgram(){
       if((motion === 2 || motion === 3) && lastArc) featurePts.push({x:lastArc.cx, y:lastArc.cy, z:dest.z, kind:"center", line:ln, R:lastArc.R, a0:lastArc.a0, sw:lastArc.sw, rt:tools[activeTool].dia/2, comp:!!(lastEl && lastEl.comp)});
     }
   });
-  if(!/\bM0?30\b|\bM0?2\b/.test(lines.map(cleanLine).join(" "))) alarms.push("프로그램 종료 M30/M02 가 없습니다");
+  if(lines.some(t => cleanLine(t)) && !/\bM0?30\b|\bM0?2\b/.test(lines.map(cleanLine).join(" "))) alarms.push("프로그램 종료 M30/M02 가 없습니다");
 
-  if(compCmd) err(lines.length, "보정취소", `줄 ${compCmdLn} 의 G41/G42 공구경 보정이 프로그램 끝까지 G40 으로 취소되지 않았습니다`);
+  if(compCmd) err(lines.length, "보정취소", `줄 ${compCmdLn} 의 G41/G42 공구경 보정이 프로그램 끝까지 G40 으로 취소되지 않았습니다 → M30 앞에서 취소하세요 (예: G40 G00 X0. Y0.)`);
   paths = compensate(elems, warn).out;
   // 바이스 충돌 검사: 공구 중심 경로를 따라 죠·몸체·테이블 판과 겹치는지 본다 (가장 먼저 부딪히는 줄에서 알람 → 프로그램 정지)
   if($("showFixture").checked){
@@ -1644,7 +1640,7 @@ function checkProgram(){ parseProgram() }
 function showReport(){
   const all = [...alarms, ...runMsgs];
   const nAl = all.filter(m => /\[알람/.test(m)).length;
-  $("report").classList.toggle("alarm", !!haltInfo);
+  $("report").classList.toggle("alarm", !!haltInfo); $("report").classList.toggle("has", all.length > 0);
   $("report").textContent = all.length
     ? `${haltInfo ? "⛔ 알람 발생 — 줄 " + haltInfo.line + "에서 " + (haltInfo.stop ? "프로그램 정지" : "알람 표시(정지 안 함)") + "\n" : ""}알람 ${nAl}건 · 경고 ${all.length - nAl}건\n` + all.join("\n")
     : "경고 없음. G41/G42 공구별 D01~D08 보정값 적용. T05 90도 챔퍼는 소재 윗면 기준 C=|Z 깊이|-D05로 절삭 형상을 계산합니다. ※ 교육용 근사 모델이며 실제 제어기와 보정 파라미터를 별도 확인하세요.";
@@ -3364,6 +3360,18 @@ function cmpJump(dir){
   cmpCur = cmpCur < 0 ? (dir > 0 ? 0 : rows.length - 1) : (cmpCur + dir + rows.length) % rows.length;
   const e = rows[cmpCur]; [...e.children].forEach(c => c.classList.add("cur")); e.children[1].scrollIntoView({block:"center"});
 }
+function toggleHelp(v){
+  const w = $("helpwin"); v = v === undefined ? w.hidden : v; w.hidden = !v;
+  if(v){ try{ localStorage.setItem("cncHelpSeen", "1") }catch(e){} $("helpBtn").classList.remove("new") }
+}
+function helpTab(n){
+  document.querySelectorAll("#helpwin .hl-tabs button").forEach(b => b.classList.toggle("on", +b.dataset.t === n));
+  document.querySelectorAll("#helpBody > div").forEach(d => d.hidden = +d.dataset.p !== n);
+  $("helpBody").scrollTop = 0;
+}
+try{ if(!localStorage.getItem("cncHelpSeen")) $("helpBtn").classList.add("new") }catch(e){}
+$("helpwin").addEventListener("pointerdown", e => { if(e.target === $("helpwin")) toggleHelp(false) });
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("helpwin").hidden) toggleHelp(false) });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("cmpwin").hidden) toggleCompare(false) });
 $("cmpwin").addEventListener("pointerdown", e => { if(e.target === $("cmpwin")) toggleCompare(false) });
 function toggleFullscreen(){ if(!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.() }
@@ -3461,7 +3469,18 @@ M30
 %`;
   parseProgram();
 }
-function saveFile(){ const blob = new Blob([$("code").value], {type:"text/plain;charset=utf-8"}), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (appMode === "lathe" ? "LATHE_PRACTICE" : "MCT_PRACTICE") + ".NC"; a.click(); URL.revokeObjectURL(a.href) }
+async function saveFile(){
+  const text = $("code").value, name = (appMode === "lathe" ? "LATHE_PRACTICE" : "MCT_PRACTICE") + ".NC";
+  // 저장 위치·파일명을 직접 고르는 창 (Chrome·Edge). 지원하지 않거나 막힌 환경에서는 다운로드 폴더로 저장한다.
+  if(window.showSaveFilePicker){
+    try{
+      const h = await window.showSaveFilePicker({suggestedName:name, types:[{description:"NC 코드 (*.NC, *.TXT)", accept:{"text/plain":[".NC", ".nc", ".txt"]}}]});
+      const w = await h.createWritable(); await w.write(new Blob([text], {type:"text/plain;charset=utf-8"})); await w.close();
+      $("status").textContent = "저장 완료: " + h.name; return;
+    }catch(e){ if(e && e.name === "AbortError") return }   // 취소하면 아무것도 하지 않음. 그 밖의 오류는 아래 다운로드 방식으로 대신 저장
+  }
+  const blob = new Blob([text], {type:"text/plain;charset=utf-8"}), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
 function openFile(){ $("fileInput").click() }
 function readFile(e){ const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => {$("code").value = r.result; parseProgram()}; r.readAsText(f); e.target.value = "" }
 
@@ -3824,14 +3843,14 @@ function lParse(){
         err(ln, "007", `수치 오류: ${L}${sv} 에 소수점(.)이 없습니다 → ${L}${sv}. 처럼 입력하세요 (${v === 0 ? "값은 0 이지만 좌표에는 소수점을 붙여야 합니다" : fanuc ? "Fanuc 규칙으로 " + v/1000 + "mm 로 해석" : "실제 Fanuc 기계는 " + v/1000 + "mm 로 해석"})`);
         if(fanuc) v = v/1000;
       }
-      if("TMS".includes(L) && sv.includes(".")) err(ln, "007", `수치 오류: ${L} 어드레스에는 소수점을 쓸 수 없습니다 (${L}${sv})`);
+      if("TMS".includes(L) && sv.includes(".")) err(ln, "007", `수치 오류: ${L} 어드레스에는 소수점을 쓸 수 없습니다 (${L}${sv}) → ${L}${sv.split(".")[0]} 처럼 정수로 입력하세요`);
       out[L] = v; out["_" + L] = sv;
     }
     const rest = str.replace(re, " ").replace(/\s+/g, "");
     if(rest){
       const bad = [...new Set(rest.match(/[A-Z]/g) || [])].filter(c => !OK.includes(c));
       if(bad.length) err(ln, "009", `사용할 수 없는 어드레스: ${bad.join(", ")} (선반 프로그램은 G/M/T/S/F/X/Z/U/W/I/K/R/P/Q/A 만 사용합니다)`);
-      else err(ln, "문법", `해석할 수 없는 문자 "${rest}" (어드레스 뒤에 숫자가 없거나 숫자 형식 오류)`);
+      else err(ln, "문법", `해석할 수 없는 문자 "${rest}"  (어드레스 뒤에 숫자가 없거나 숫자 형식 오류) → 예: G01 X10. F100.`);
     }
     return out;
   }
@@ -3859,11 +3878,11 @@ function lParse(){
     if(w.I !== undefined || w.K !== undefined){ cx = sz + (w.K || 0); cy = sr + (w.I || 0) }
     else if(w.R !== undefined){
       const dx = ez - sz, dy = er - sr, d = Math.hypot(dx, dy), rr = Math.abs(w.R);
-      if(d < 1e-6){ err(ln, "022", "R 지정 원호는 시점=종점일 수 없습니다 (I/K 사용)"); return null }
-      if(d > 2*rr + 1e-6){ err(ln, "020", `원호 반경 R${rr} 이(가) 시점-종점 거리의 절반(${(d/2).toFixed(3)})보다 작아 원호를 만들 수 없습니다`); return null }
+      if(d < 1e-6){ err(ln, "022", "R 지정 원호는 시점=종점일 수 없습니다 → 전원(360°)은 I/K 로 지령하세요 (예: G02 I10. K0 F0.2)"); return null }
+      if(d > 2*rr + 1e-6){ err(ln, "020", `원호 반경 R${rr} 이(가) 시점-종점 거리의 절반(${(d/2).toFixed(3)})보다 작아 원호를 만들 수 없습니다 → R 을 더 크게 하거나 끝점을 고치세요 (예: 시점→종점 거리가 20 이면 R 은 10 이상)`); return null }
       const h = Math.sqrt(Math.max(0, rr*rr - d*d/4)), mx = (sz + ez)/2, my = (sr + er)/2, sgn = (cw ? -1 : 1)*(w.R < 0 ? -1 : 1);
       cx = mx + sgn*h*(-dy/d); cy = my + sgn*h*(dx/d);
-    } else { err(ln, "022", `원호 지령(G0${cw ? 2 : 3})에 반경 R 또는 중심 I/K 가 없습니다 (I 는 X방향 반경값, K 는 Z방향)`); return null }
+    } else { err(ln, "022", `원호 지령(G0${cw ? 2 : 3})에 반경 R 또는 중심 I/K 가 없습니다 (I 는 X방향 반경값, K 는 Z방향) (예: G02 X40. Z-10. R10. F0.2)`); return null }
     const R = Math.hypot(sz - cx, sr - cy), rEnd = Math.hypot(ez - cx, er - cy);
     if(Math.abs(R - rEnd) > .02) err(ln, "020", `원호 시점 반경(${R.toFixed(3)})과 종점 반경(${rEnd.toFixed(3)})이 다릅니다 (I/K 또는 끝점 좌표 확인)`);
     const a0 = Math.atan2(sr - cy, sz - cx), a1 = Math.atan2(er - cy, ez - cx);
@@ -3943,7 +3962,7 @@ function lParse(){
     const nodes0 = rc.pts.slice(1);
     if(!nodes0.length){ err(ln, "문법", "G71 윤곽 블록(P~Q)에 이동 지령이 없습니다"); return }
     const s = (c.U !== undefined && c.U < 0) ? -1 : 1, uA = c.U || 0, wA = c.W || 0;
-    if(!(c.F > 0)){ err(ln, "011", "G71 블록에 이송속도 F 가 지정되지 않았습니다"); return }
+    if(!(c.F > 0)){ err(ln, "011", "G71 블록에 이송속도 F 가 지정되지 않았습니다 (예: G71 P10 Q20 U0.5 W0.1 F0.2)"); return }
     const nodes = nodes0.map(q => ({z:q.z + wA, p:s*(q.r + uA/2)}));
     const z0 = z, r0 = r, p0 = s*r0, d = pr.U, e = pr.R || 0;
     const pMin = Math.min(...nodes.map(q => q.p));
@@ -3981,7 +4000,7 @@ function lParse(){
     const nodes0 = rc.pts.slice(1);
     if(!nodes0.length){ err(ln, "문법", "G72 윤곽 블록(P~Q)에 이동 지령이 없습니다"); return }
     const s = (c.U !== undefined && c.U < 0) ? -1 : 1, uA = c.U || 0, wA = c.W || 0;
-    if(!(c.F > 0)){ err(ln, "011", "G72 블록에 이송속도 F 가 지정되지 않았습니다"); return }
+    if(!(c.F > 0)){ err(ln, "011", "G72 블록에 이송속도 F 가 지정되지 않았습니다 (예: G72 P10 Q20 U0.5 W0.1 F0.2)"); return }
     const nodes = nodes0.map(q => ({z:q.z + wA, p:s*(q.r + uA/2)}));
     const z0 = z, r0 = r, p0 = s*r0, d = pr.W, e = pr.R || 0;
     const zMin = Math.min(...nodes.map(q => q.z));
@@ -4014,7 +4033,7 @@ function lParse(){
     const rc = readContour(c.P, c.Q, ln, ln); if(!rc) return;
     const nodes = rc.pts.slice(1);
     if(!nodes.length){ err(ln, "문법", "G73 윤곽 블록(P~Q)에 이동 지령이 없습니다"); return }
-    if(!(c.F > 0)){ err(ln, "011", "G73 블록에 이송속도 F 가 지정되지 않았습니다"); return }
+    if(!(c.F > 0)){ err(ln, "011", "G73 블록에 이송속도 F 가 지정되지 않았습니다 (예: G73 P10 Q20 U3. W1. F0.2)"); return }
     const n = Math.max(1, Math.round(pr.R || 1)), di = pr.U || 0, dk = pr.W || 0, uA = c.U || 0, wA = c.W || 0;
     const z0 = z, r0 = r, saveFeed = feed; feed = c.F;
     for(let j = 1; j <= n; j++){
@@ -4112,7 +4131,7 @@ function lParse(){
     if(w.X !== undefined) st.r = w.X/2; else if(w.U !== undefined) st.r = rA + w.U/2; else st.r = rA;
     if(w.R !== undefined) st.R = w.R; else if(st.g !== g) st.R = 0;
     st.set = true; st.g = g;
-    if(g === 92 && !(F > 0 || feed > 0)){ err(ln, "011", "G92 나사 절삭에 리드 F 가 지정되지 않았습니다"); return }
+    if(g === 92 && !(F > 0 || feed > 0)){ err(ln, "011", "G92 나사 절삭에 리드 F 가 지정되지 않았습니다 (예: G92 X28. Z-20. F1.5)"); return }
     if(!(feed > 0)){ err(ln, "011", `G${g} 에 이송속도 F 가 지정되지 않았습니다`); return }
     const zC = st.z, rC = st.r;
     if(g === 90){
@@ -4170,14 +4189,14 @@ function lParse(){
       if(!L_ALLOWED_G.has(g)) err(ln, "미지원", `${gg} 은(는) 이 시뮬레이터에서 지원하지 않는 G코드입니다 (선반 지원: G00~G04, G18, G21, G28, G30, G32, G40~G42, G50, G54~G59, G70~G76, G80, G90, G92, G94, G96~G99) → G00/G01/G02/G03 등을 잘못 입력한 것은 아닌지 확인하세요`);
       if(ctx.contour && g >= 70) err(ln, "문법", `윤곽 블록 안에서 ${gg} 사이클을 지령할 수 없습니다`);
     }
-    for(const [nm, list] of L_G_GROUPS){ const hit = [...new Set(gs.filter(g => list.includes(g)))]; if(hit.length > 1) err(ln, "문법", `같은 그룹(${nm})의 G코드를 한 블록에 같이 지령했습니다: ${hit.map(g => "G" + pad2(g)).join(", ")}`) }
+    for(const [nm, list] of L_G_GROUPS){ const hit = [...new Set(gs.filter(g => list.includes(g)))]; if(hit.length > 1) err(ln, "문법", `같은 그룹(${nm})의 G코드를 한 블록에 같이 지령했습니다: ${hit.map(g => "G" + pad2(g)).join(", ")} → 그룹당 하나만 쓰세요 (예: G96 G97 은 불가, 둘 중 하나만 쓰세요)`) }
     const one = [...new Set(gs.filter(g => L_ONESHOT.includes(g)))]; if(one.length > 1) err(ln, "문법", `한 블록에 같이 지령할 수 없는 G코드입니다: ${one.map(g => "G" + pad2(g)).join(", ")}`);
     for(const m of ms){
       if(m === 6){ err(ln, "문법", "M06 은 선반에서 쓰지 않습니다 → 공구 교환은 T0101 처럼 T 지령으로 합니다"); continue }
       if(!L_KNOWN_M.has(m)) err(ln, "010", `M${pad2(m)} 은(는) 정의되지 않은 M코드입니다`);
       else if(!L_SUPPORTED_M.has(m)) err(ln, "미지원", `M${pad2(m)} 은(는) 이 시뮬레이터에서 지원하지 않는 M코드입니다 (지원: M00~M05, M08, M09, M30, M41~M44)`);
     }
-    for(const [nm, list] of L_M_GROUPS){ const hit = [...new Set(ms.filter(m => list.includes(m)))]; if(hit.length > 1) err(ln, "문법", `같은 그룹(${nm})의 M코드를 한 블록에 같이 지령했습니다: ${hit.map(m => "M" + pad2(m)).join(", ")}`) }
+    for(const [nm, list] of L_M_GROUPS){ const hit = [...new Set(ms.filter(m => list.includes(m)))]; if(hit.length > 1) err(ln, "문법", `같은 그룹(${nm})의 M코드를 한 블록에 같이 지령했습니다: ${hit.map(m => "M" + pad2(m)).join(", ")} → 그룹당 하나만 쓰세요 (예: M03 M08 은 가능, M03 M05 는 불가)`) }
 
     // ---- 모달 지령 ----
     const prevC = cool, prevD = spin;
@@ -4228,7 +4247,7 @@ function lParse(){
       else {
         if(!(tl.rn > 0)) warn(ln, "공구 노즈 R 이 0 입니다. 보정량이 없습니다");
         if(!compOn){ startPending = true; compSide = sd }
-        else if(sd !== compSideLast){ err(ln, "041", "G41/G42 를 바꾸기 전에 G40 으로 보정을 취소해야 합니다"); compSideLast = sd; compSide = sd }
+        else if(sd !== compSideLast){ err(ln, "041", "G41/G42 를 바꾸기 전에 G40 으로 보정을 취소해야 합니다 (예: G40 G01 X0. Y0. → 다음에 G42 D01 ...)"); compSideLast = sd; compSide = sd }
         else compSide = sd;
         cancelPending = false; compR = tl.rn; compCmd = true; compCmdLn = ln;
       }
@@ -4241,7 +4260,7 @@ function lParse(){
       if(spin !== 0 && !ms.includes(5)) err(ln, "M코드", `주축이 회전 중인데(M0${spin}) M05 로 정지하지 않고 ${what} 을(를) 지령했습니다 → ${what} 앞에서 M05 를 지령하세요`);
     }
     for(const m of ms){
-      if(m === 3 || m === 4){ if(!sSet) err(ln, "012", `M0${m} 주축 회전 지령 전에 S(회전수 또는 절삭속도)가 지정되지 않았습니다`); spin = m }
+      if(m === 3 || m === 4){ if(!sSet) err(ln, "012", `M0${m} 주축 회전 지령 전에 S(회전수 또는 절삭속도)가 지정되지 않았습니다 (예: G97 S800 M03 또는 G96 S180 M03)`); spin = m }
       else if(m === 5) spin = 0;
       else if(m === 8) cool = true;
       else if(m === 9) cool = false;
@@ -4267,7 +4286,7 @@ function lParse(){
       if(!hasAxis(w)) err(ln, "문법", "G32 에 끝점(X/Z 또는 U/W)이 없습니다 (예: G32 Z-20. F1.5)");
       else if(!(w.F > 0)) err(ln, "011", "G32 나사 절삭에 리드 F 가 지정되지 않았습니다 (예: G32 Z-20. F1.5)");
       else if(!activeTool) err(ln, "공구번호", "T 지령으로 공구를 선택하기 전에 G32 나사 절삭을 지령했습니다");
-      else { if(spin === 0) warn(ln, "주축이 정지(M05) 또는 미기동 상태에서 나사 절삭을 합니다 (M03/M04 확인)"); const t = target(w, ln); lineTo(t.z, t.r, {line:ln, raw, cut:true, noComp:true, cycle:"THR"}) }
+      else { if(spin === 0) err(ln, "M코드", "주축이 회전하지 않는 상태에서 G32 나사 절삭을 했습니다 → 나사 절삭 전에 S 와 M03(또는 M04)로 주축을 먼저 회전시키세요"); const t = target(w, ln); lineTo(t.z, t.r, {line:ln, raw, cut:true, noComp:true, cycle:"THR"}) }
     } else if(gs.includes(28) || gs.includes(30)){
       if(!hasAxis(w)) err(ln, "문법", "G28 에 경유점(U/W 또는 X/Z)이 없습니다 (예: G28 U0. W0.)");
       else if(w.X !== undefined || w.Z !== undefined) err(ln, "문법", `G${gs.includes(28) ? 28 : 30} 에 절대 좌표 X/Z 를 썼습니다 → 중간점이 절대 위치가 되어 척·소재와 충돌할 수 있습니다. G28 U0. W0. 처럼 증분(U/W)으로 지령하세요`);
@@ -4342,9 +4361,9 @@ function lParse(){
     } else if(hasAxis(w) && !g50){
       const t = target(w, ln);
       if(gmod !== 0){
-        if(!(feed > 0)) err(ln, "011", `이송속도 F 가 지정되지 않았습니다 (G0${gmod})`);
+        if(!(feed > 0)) err(ln, "011", `이송속도 F 가 지정되지 않았습니다 (G0${gmod}) → 예: G01 Z-20. F0.2`);
         if(!activeTool) err(ln, "공구번호", "T 지령으로 공구를 선택하기 전에 절삭 이동(G01/G02/G03)을 지령했습니다");
-        else if(spin === 0) warn(ln, "주축이 정지(M05) 또는 미기동 상태에서 절삭 이송을 합니다 (M03/M04 확인)");
+        else if(spin === 0) err(ln, "M코드", `주축이 회전하지 않는 상태에서 절삭 이송(G0${gmod})을 했습니다 → 절삭 전에 S 와 M03(또는 M04)로 주축을 먼저 회전시키세요`);
         if(Math.abs(t.z - z) > 0.001 && z > LS.zmax + 0.01 && t.z > LS.zmax + 0.01) warn(ln, `절삭 이송(G0${gmod})이 소재 앞면(Z${LS.zmax}) 바깥(Z+ 쪽)에서만 움직입니다 → 공중 절삭입니다. Z 값의 마이너스(-) 누락인지 확인하세요`);
       }
       if(gmod === 2 || gmod === 3) arcTo(t.z, t.r, w, gmod === 2, ln, raw, true);
@@ -4372,7 +4391,7 @@ function lParse(){
   if(expect2) err(expect2.ln, "문법", expect2.msg);
   const lastReal = (() => { for(let i = lines.length - 1; i >= 0; i--){ const q = cleanLine(lines[i]); if(q && q !== "%") return i + 1 } return lines.length })();
   if(!ended && elems.length) err(lastReal, "문법", "프로그램 종료 코드 M30(또는 M02)이 없습니다");
-  if(compCmd && ended === false) err(lastReal, "보정취소", `줄 ${compCmdLn} 의 G41/G42 노즈 R 보정이 프로그램 끝까지 G40 으로 취소되지 않았습니다`);
+  if(compCmd && ended === false) err(lastReal, "보정취소", `줄 ${compCmdLn} 의 G41/G42 노즈 R 보정이 프로그램 끝까지 G40 으로 취소되지 않았습니다 → M30 앞에서 취소하세요 (예: G40 G00 X100. Z50.)`);
 
   // ---- 보정 계산 → 공구 팁 경로 ----
   if(haltInfo && haltInfo.stop && haltElems >= 0) elems.length = Math.min(elems.length, haltElems);
@@ -4408,14 +4427,14 @@ function lResetStockArrays(){
 }
 function lReport(){
   const all = [...alarms, ...runMsgs], nAl = all.filter(m => /\[알람/.test(m)).length, el = $("lreport");
-  el.classList.toggle("alarm", !!haltInfo);
+  el.classList.toggle("alarm", !!haltInfo); el.classList.toggle("has", all.length > 0);
   el.textContent = all.length
     ? `${haltInfo ? "⛔ 알람 발생 — 줄 " + haltInfo.line + "에서 " + (haltInfo.stop ? "프로그램 정지" : "알람 표시(정지 안 함)") + "\n" : ""}알람 ${nAl}건 · 경고 ${all.length - nAl}건\n` + all.join("\n")
     : "경고 없음. X 는 지름, Z 는 소재 끝면(Z0) 기준입니다. G41/G42 는 공구 테이블의 노즈 R 로 보정합니다. ※ 교육용 근사 모델이며 실제 제어기·공구 조건을 대체하지 않습니다.";
 }
 function lSetCool(on){
   on = !!on; LP.coolNow = on;
-  const b = $("lcool"); if(b){ b.className = "cool " + (on ? "on" : "off"); b.textContent = on ? "💧 절삭유 ON (M08)" : "💧 절삭유 OFF" }
+  const b = $("lcool"); if(b){ b.className = "cool vcool " + (on ? "on" : "off"); b.textContent = on ? "💧 절삭유 ON (M08)" : "💧 절삭유 OFF" }
 }
 function lResetRun(){
   lPause(); lResetStockArrays(); LP.cursor = 0; LP.blockT = 0; LP.stopPassed = -1; LP.tip = null; runMsgs = [];
@@ -4849,7 +4868,7 @@ function l3dFit(){
 }
 function l3dResize(){
   if(!L3.ready) return; const host = $("l3d"), w = host.clientWidth, h = host.clientHeight; if(!w || !h) return;
-  L3.w = w; L3.h = h; L3.ren.setSize(w, h); L3.cam.aspect = w/h; L3.cam.updateProjectionMatrix(); l3dMark(true);
+  L3.w = w; L3.h = h; L3.ren.setSize(w, h); L3.cam.aspect = w/h; L3.cam.updateProjectionMatrix(); try{ L3.ren.render(L3.scene, L3.cam) }catch(e){} l3dMark(true);
 }
 function l3dMark(force){
   if(appMode !== "lathe") return; L3.dirty = true;
@@ -5274,7 +5293,11 @@ function lInitWin(){
 }
 function lToggleMeasure(on){
   LM.on = on === undefined ? !LM.on : !!on; if(!LM.on){ LM.dims = []; LM.rads = []; LM.order = [] } LM.radPend = null; LM.pts = []; LM.hover = null; LM.rad = false; LM.r3 = null; LM.msg = "";
-  $("lmwin").hidden = !LM.on; $("lMeasureBtn").classList.toggle("on", LM.on); $("lmRad").classList.remove("on");
+  $("lmwin").hidden = !LM.on;
+  $("lMeasureBtn").classList.toggle("on", LM.on);
+  $("lmRad").classList.remove("on");
+  if(!LM.on) $("lmwin").style.display = "none";
+  else $("lmwin").style.display = "flex";
   if(LM.on){ if(LM.cutZ === null) LM.cutZ = -10; $("lmCutZ").value = LM.cutZ; MV.fitted = false; requestAnimationFrame(() => { lResizeWin(); lMInfo() }) }
 }
 function lToggleRad(){ LM.rad = !LM.rad; LM.pts = []; LM.r3 = null; LM.radPend = null; LM.msg = ""; $("lmRad").classList.toggle("on", LM.rad); lMInfo(); lDrawWin() }
@@ -5522,7 +5545,7 @@ M30
 ];
 let lExIdx = -1;
 const modeCode = {mct:null, lathe:null};
-const MODE_TITLE = {mct:"MCT 3D 소재 절삭 시뮬레이터 · 기능장 실기 수기 연습", lathe:"CNC 선반 2D·3D 소재 절삭 시뮬레이터 · 기능장 실기 수기 연습"};
+const MODE_TITLE = {mct:"MCT, CNC 수기 연습 시뮬레이터", lathe:"MCT, CNC 수기 연습 시뮬레이터"};
 function setMode(m){
   if(m === appMode) return;
   pause(); lPause();
@@ -5531,8 +5554,8 @@ function setMode(m){
   appMode = m; document.body.dataset.mode = m;
   $("mvisual").hidden = m !== "mct"; $("lvisual").hidden = m !== "lathe";
   $("modeMct").classList.toggle("on", m === "mct"); $("modeLathe").classList.toggle("on", m === "lathe");
-  $("h1Title").textContent = MODE_TITLE[m]; document.title = MODE_TITLE[m].split(" · ")[0];
-  if(modeCode[m] === null){ lExIdx = 0; modeCode[m] = L_EXAMPLES[0].code }
+  $("h1Title").textContent = MODE_TITLE[m]; document.title = MODE_TITLE[m];
+  if(modeCode[m] === null) modeCode[m] = ""      // 처음 실행: 빈 칸 (예제는 「예제 코드」 버튼)
   $("code").value = modeCode[m];
   setExecLine(0); alarmLines = []; placeAlarmHL(); closeAlarmWin(); updGutter();
   try{ localStorage.setItem("cncMode", m) }catch(e){}
@@ -5623,6 +5646,17 @@ $("lLegend").innerHTML = Object.keys(L_CAT).map(k => `<span class="lg"><i style=
 $("lColor").addEventListener("change", () => { LV.color = $("lColor").checked; $("lLegend").style.opacity = LV.color ? 1 : .35; LS.ver++; l3dMark(true); lDraw() });
 $("lCut3d").addEventListener("change", () => { l3dMark(true) });
 lInitCanvas(); lInitWin();
+// 선반 측정 창의 핵심 버튼은 인라인 핸들러 대신 직접 이벤트로 연결해
+// 측정 모드 전환/닫기 동작이 다른 전역 키 이벤트에 영향을 받지 않도록 한다.
+$("lmRad").addEventListener("click", e => {
+  e.preventDefault(); e.stopPropagation();
+  if(!LM.on) return;
+  lToggleRad();
+});
+$("lmClose").addEventListener("click", e => {
+  e.preventDefault(); e.stopPropagation();
+  lToggleMeasure(false);
+});
 // ---- 수기 코드 자동 저장 / 복원 (모드별로 따로 보관) ----
 const CODE_KEY = {mct:"cncCode_mct", lathe:"cncCode_lathe"};
 function saveCodeNow(){
@@ -5640,13 +5674,93 @@ function saveCodeNow(){
   window.addEventListener("pagehide", saveCodeNow);
   document.addEventListener("visibilitychange", () => { if(document.hidden) saveCodeNow() });
 }
+function restoreSaved(){
+  let t = null; try{ t = localStorage.getItem(CODE_KEY[appMode]) }catch(e){}
+  if(!t){ $("status").textContent = "자동 저장된 이전 코드가 없습니다"; return }
+  if($("code").value.trim() && !confirm("지금 코드 칸의 내용이 사라지고 이전에 저장된 코드로 바뀝니다. 계속할까요?")) return;
+  $("code").value = t; programDirty = true; updGutter(); closeAlarmWin(); parseProgram();
+}
+// ---- 코드 글씨 크기 (100%~400%, 이 브라우저에 기억) ----
+let codeFsPct = 200;   // 기본값 200% (저장된 값이 있으면 그 값)
+function applyCodeFs(){
+  const r = document.documentElement.style, px = 13*codeFsPct/100;
+  r.setProperty("--cfs", px + "px"); r.setProperty("--clh", Math.round(px*20/13*100)/100 + "px"); r.setProperty("--cgw", Math.round(52*(1 + (codeFsPct - 100)/100*0.9)) + "px");
+  $("fsPct").value = codeFsPct;
+  if(typeof FD !== "undefined") FD.ctx = null;
+  edLHc = {n:-1, css:0, v:20};
+  updGutter(); if(typeof findShow === "function" && typeof FD !== "undefined" && FD.list && FD.list.length) try{ findShow(false) }catch(e){}
+}
+function codeFsSet(v){ v = Math.round(Number(v)); if(!isFinite(v)) { applyCodeFs(); return } codeFsPct = Math.max(100, Math.min(400, v)); try{ localStorage.setItem("cncCodeFs", String(codeFsPct)) }catch(e){} applyCodeFs() }
+function codeFs(d){ codeFsPct = Math.max(100, Math.min(400, codeFsPct + d)); try{ localStorage.setItem("cncCodeFs", String(codeFsPct)) }catch(e){} applyCodeFs() }
+try{ const f = parseInt(localStorage.getItem("cncCodeFs")); if(f >= 100 && f <= 400) codeFsPct = f }catch(e){}
+applyCodeFs();
 try{
   const sm = localStorage.getItem(CODE_KEY.mct), sl = localStorage.getItem(CODE_KEY.lathe);
-  if(sl) modeCode.lathe = sl;                                   // 선반 코드는 모드 전환 때 불러온다
-  if(sm){ $("code").value = sm; updGutter(); parseProgramMct(); closeAlarmWin() }   // MCT 코드 복원 (시작 때 알람 팝업은 띄우지 않음)
+  // 시작 화면은 항상 빈 칸. 이전에 쓰던 코드는 자동 저장돼 있다가 「이전 코드」 버튼으로 불러온다.
   const sv = localStorage.getItem("cncMode"); if(sv === "lathe") setTimeout(() => setMode("lathe"), 0);
 }catch(e){}
 
+
+
+// ================= 화면 분할 크기 조절 (코드창 ↔ 시뮬레이터, 시뮬레이터 ↔ 상태창) =================
+{
+  const root = document.documentElement, main = document.querySelector(".main"), KEY = "cncSplit";
+  let sv = {w:null, h:null}; try{ const o = JSON.parse(localStorage.getItem(KEY) || "{}"); if(o.w > 0.05 && o.w < 0.99) sv.w = o.w; if(o.h >= 0) sv.h = o.h }catch(e){}
+  const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(sv)) }catch(e){} };
+  let raf = 0; const notify = () => { if(raf) return; raf = requestAnimationFrame(() => { raf = 0; window.dispatchEvent(new Event("resize")) }) };   // 프레임당 한 번만 크기를 맞춘다
+  const applyW = () => { if(sv.w === null){ main.style.removeProperty("--edw"); main.style.removeProperty("--edmin") } else { main.style.setProperty("--edw", (sv.w*100).toFixed(2) + "%"); main.style.setProperty("--edmin", "150px") } };   // 변수를 문서 전체가 아니라 해당 영역에만 지정 (끌 때 다시 계산하는 범위를 줄임)
+  const vis = () => appMode === "lathe" ? $("lvisual") : $("mvisual");
+  const clampH = () => { const v = vis(); if(sv.h === null || !v || !v.clientHeight) return sv.h; const ctl = v.querySelector(".controls"); return Math.max(0, Math.min(sv.h, v.clientHeight - (ctl ? ctl.offsetHeight : 40) - 22 - 40)) };
+  const applyH = () => {
+    document.querySelectorAll(".statarea").forEach(a => a.classList.toggle("custom", sv.h !== null));
+    document.querySelectorAll(".visual").forEach(a => a.classList.toggle("vcustom", sv.h !== null));
+    const hv = sv.h === null ? null : clampH() + "px"; document.querySelectorAll(".statarea").forEach(a => { if(hv === null) a.style.removeProperty("--sth"); else a.style.setProperty("--sth", hv) });
+    if(typeof updStatScale === "function") updStatScale();
+  };
+  function drag(el, move, done){
+    el.addEventListener("pointerdown", e => {
+      if(e.button !== 0) return; e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add("drag");
+      document.body.style.userSelect = "none";
+      const mv = ev => { move(ev); notify() };
+      const up = () => { el.classList.remove("drag"); document.body.style.userSelect = ""; el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); save(); notify() };
+      el.addEventListener("pointermove", mv); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+    });
+  }
+  const hs = $("hsplit");
+  drag(hs, ev => { const r = main.getBoundingClientRect(); sv.w = Math.max(0.1, Math.min(0.98, (ev.clientX - r.left - 4)/r.width)); applyW() });
+  hs.addEventListener("dblclick", () => { sv.w = null; applyW(); save(); notify() });
+  document.querySelectorAll(".vsplit").forEach(vs => {
+    drag(vs, ev => {
+      const v = vs.closest(".visual"), r = v.getBoundingClientRect(), ctl = v.querySelector(".controls");
+      sv.h = Math.max(0, Math.min(r.height - (ctl ? ctl.offsetHeight : 40) - 22 - 40, r.bottom - ev.clientY - 4)); applyH();
+    });
+    vs.addEventListener("dblclick", () => { sv.h = null; applyH(); save(); notify() });
+  });
+  window.addEventListener("resize", () => { if(sv.h !== null) applyH() });
+  applyW(); applyH();
+  const _sm = setMode; setMode = function(m){ const r = _sm.apply(this, arguments); applyH(); notify(); return r };
+}
+
+
+// 글씨 크기 입력칸: Enter 또는 칸을 벗어날 때 적용 (값이 잘못되면 원래 값으로 되돌림)
+document.getElementById("fsPct").addEventListener("change", e => codeFsSet(e.target.value));
+document.getElementById("fsPct").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); codeFsSet(e.target.value); e.target.blur() } e.stopPropagation() });
+document.querySelectorAll(".sfPct").forEach(el => { el.addEventListener("change", e => statFsSet(e.target.value)); el.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); statFsSet(e.target.value); e.target.blur() } e.stopPropagation() }) });
+// ---- 상태창 글씨 크기 (100%~400%) ----
+var statFsPct = 200;      // 상태창 글씨 배율(%) — 창 크기와 무관하게 이 값 그대로
+function updStatScale(){   // 글씨 크기는 입력·버튼으로 정한 값 그대로. 화면(창) 크기가 바뀌어도 자동으로 변하지 않는다
+  const m = typeof statFsPct === "number" ? statFsPct : 200, eff = Math.max(1, Math.min(4, m/100));
+  document.documentElement.style.setProperty("--sf", String(Math.round(eff*100)/100));
+  document.querySelectorAll(".sfPct").forEach(e => { if(document.activeElement !== e) e.value = Math.round(eff*100) });
+}
+function applyStatFs(){ updStatScale(); window.dispatchEvent(new Event("resize")) }
+function statFsSet(v){
+  v = Number(v); if(!isFinite(v)){ applyStatFs(); return }
+  statFsPct = Math.max(100, Math.min(400, Math.round(v))); try{ localStorage.setItem("cncStatFs", String(statFsPct)) }catch(e){} applyStatFs();
+}
+function statFs(d){ statFsPct = Math.max(100, Math.min(400, statFsPct + d)); try{ localStorage.setItem("cncStatFs", String(statFsPct)) }catch(e){} applyStatFs() }
+try{ const f = parseInt(localStorage.getItem("cncStatFs")); if(f >= 100 && f <= 400) statFsPct = f }catch(e){}
+applyStatFs();
 
 // ================= 기본 설정 창: [적용] 을 눌러야만 반영 =================
 const SETW = {};
@@ -5755,6 +5869,10 @@ function floatWin(winId, key, onResize){
     const st = d.createElement("style"); st.textContent = "html,body{margin:0;height:100%;overflow:hidden;background:#0f1722}"; d.head.appendChild(st);
     saved = {left:win.style.left, top:win.style.top, width:win.style.width, height:win.style.height};
     win.classList.add("popped"); d.body.appendChild(win); POPDOCS.push(d); pw = p;
+    // 새 창·새 탭으로 옮기면 onclick="..." 속성은 그 창의 전역에서 실행되어 함수를 못 찾는다 → 이 창의 함수를 부르는 리스너로 바꾼다
+    for(const el of win.querySelectorAll("[onclick],[onchange],[oninput]")) for(const at of ["onclick", "onchange", "oninput"]){
+      const c = el.getAttribute(at); if(c){ el.removeAttribute(at); el.addEventListener(at.slice(2), new Function("event", c)) }
+    }
     d.addEventListener("keydown", e => { if(e.key === "Escape" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z")) document.dispatchEvent(new KeyboardEvent("keydown", {key:e.key, ctrlKey:e.ctrlKey, metaKey:e.metaKey, bubbles:true, cancelable:true})) });
     p.addEventListener("pagehide", back); p.addEventListener("resize", () => onResize());
     pollT = setInterval(() => { if(p.closed) back() }, 700);
@@ -5795,6 +5913,263 @@ function floatWin(winId, key, onResize){
 }
 floatWin("mwin", "mct", () => { if(MW.open){ mwLayout(); mwSchedule(true) } });
 floatWin("lmwin", "lathe", () => { if(LM.on) lResizeWin() });
+</script>
+<!-- ================= 오답 통계 (추가 블록: 위의 기존 코드는 수정하지 않음) ================= -->
+<style>
+#wkWin{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+#wkWin[hidden]{display:none}
+#wkWin .box{background:#fff;color:#1c2733;border-radius:10px;width:min(780px,100%);max-height:85vh;overflow:auto;padding:18px}
+#wkWin table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+#wkWin .tabs button.on{background:#1976d2;color:#fff}
+#wkWin .card{border:1px solid #dde3ea;border-radius:8px;padding:10px 12px;margin:10px 0}
+#wkWin .top{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+#wkWin .rank{min-width:34px;color:#b45309}
+#wkWin .name{min-width:190px}
+#wkWin .barbox{flex:1;background:#eef1f5;border-radius:5px;height:14px;overflow:hidden}
+#wkWin .bar{display:block;height:100%;background:#f59e0b}
+#wkWin .cnt{min-width:52px;text-align:right}
+#wkWin .sub{font-size:14px;margin:6px 0 0 44px;overflow-wrap:anywhere}
+#wkWin .sub code{background:#eef1f5;padding:1px 5px;border-radius:4px}
+@media (max-width:600px){#wkWin .name{min-width:0}#wkWin .barbox{display:none}#wkWin .cnt{margin-left:auto}#wkWin .sub{margin-left:0}}
+</style>
+<div id="wkWin" hidden><div class="box">
+  <h3 style="margin:0 0 6px">오답 통계</h3>
+  <div>"코드 검사"나 "재생"에서 뜬 <b>알람</b>만 셉니다. 기록은 이 브라우저에만 저장되며 어디에도 보내지 않습니다.</div>
+  <div id="wkNote" style="color:#b00"></div>
+  <div class="tabs" style="margin-top:10px"><button id="wkAll">전체</button><button id="wkWeek">최근 7일</button></div>
+  <div id="wkBody"></div>
+  <label><input type="checkbox" id="wkOn"> 기록하기</label>
+  <div style="margin-top:10px"><button id="wkExp">기록 내보내기</button><button id="wkImp">기록 불러오기</button><input type="file" id="wkFile" accept=".json" hidden><button id="wkReset">기록 초기화</button><button id="wkClose">닫기</button></div>
+</div></div>
+<script>
+(() => {
+  const KEY = "mct_weak_v1", el = id => document.getElementById(id);
+  let memOnly = false;
+  let db = {on:true, stats:{}, log:[], active:{}, seen:[], examples:[]};
+  try{ Object.assign(db, JSON.parse(localStorage.getItem(KEY) || "{}")) }catch(e){ memOnly = true }
+  const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(db)) }catch(e){ memOnly = true } };
+  const hash = s => { let h = 2166136261; for(let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36) + s.length };
+  const codeText = () => el("code").value.replace(/\r/g, "").trim();
+  const loaded = {};                       // 모드별: 불러온 파일이면 {answer: null | true | false}
+  let runSeen = new Set(), watching = null;
+
+  // 알람 한 건 → 분류 이름 (G/M 코드는 남기고 나머지 숫자는 ○)
+  function label(msg){
+    const m = msg.match(/\[알람 ?([^\]]*)\]\s*([\s\S]*)/); if(!m) return null;
+    let t = m[2].split("→")[0].replace(/(?<![GM\d.])-?\d+(\.\d+)?/g, "○").trim();
+    if(t.length > 70) t = t.slice(0, 70) + "…";
+    return `[${m[1] || "충돌"}] ${t}`;
+  }
+  function lineText(msg){
+    const m = msg.match(/^줄 (\d+)/); if(!m) return "";
+    return (el("code").value.split("\n")[m[1] - 1] || "").replace(/\s+/g, "");
+  }
+  // 행동 단위 분류: [이름, 확인 질문, 문구 규칙]  (위에서부터 먼저 맞는 것)
+  const CATS = [
+    ["소수점 빼먹음", "좌표 숫자 뒤에 점을 찍었나?", /007\].*소수점\(\.\)이 없/],
+    ["소수점 잘못 씀", "소수점을 쓰면 안 되는 주소에 찍지 않았나?", /007\]/],
+    ["없는·겹친 코드", "이 기계에 있는 코드이고 한 줄에 겹치지 않나?", /\[009\]|\[010\]|\[미지원\](?!.*사이클)|같은 그룹|한 블록에 두 번|같이 지령할/],
+    ["M29 위치·지령 실수", "M29 S__ 를 G84 바로 윗줄에 썼나?", /M29/],
+    ["탭 기초 구멍 없음", "탭 전에 같은 위치를 드릴로 충분히 뚫었나?", /\[탭\].*기초 드릴/],
+    ["탭 코드·공구 틀림", "탭 공구는 G84, G84 는 탭 공구인가?", /\[탭\]/],
+    ["D 번호 틀림 (공구경)", "D = T 번호인가?", /공구경 보정\(D\) 번호|D 오프셋|\[030\]/],
+    ["H 번호 틀림 (길이 보정)", "G43 H = T 번호이고 Z 이동이 있나?", /길이 보정\(H\)|G43 에 H|가 G43 없이|\[027\]/],
+    ["G40 안 씀", "보정을 G40 으로 취소하고 넘어갔나?", /\[보정취소\]/],
+    ["G41·G42 사용 실수", "보정 시작·취소 줄에 이동이 있고 순서가 맞나?", /\[보정\]|\[041\]|G41\/G42/],
+    ["충돌", "급속(G00) 위치와 깊이가 안전한가?", /충돌/],
+    ["M05·M09 안 끔", "공구 교환·종료 전에 M09, M05 를 썼나?", /절삭유가 켜져|M05 로 정지하지/],
+    ["주축 회전 빼먹음", "절삭 전에 S 와 M03 을 썼나?", /주축이 회전하지|주축 회전|S0 :|\[012\]/],
+    ["이송 F 빼먹음", "절삭·사이클 줄에 F 가 있나?", /이송속도|리드 F|F0 :|\[011\]/],
+    ["원호 지령 실수", "끝점과 R(또는 I·J·K)이 맞나?", /원호/],
+    ["프로그램 시작·끝 실수", "%, O 번호, M30 이 다 있나?", /% 가 없|프로그램 번호|M30\/M02|M30\(또는|프로그램 종료/],
+    ["G28 복귀 실수", "G28 앞뒤의 G91·경유점을 맞게 썼나?", /G90\(절대\)|G28 에|절대 좌표 X\/Z/],
+    ["사이클 값 실수", "사이클에 필요한 R, Z, P, Q 를 다 썼나?", /사이클|구멍 깊이|첫 블록|블록 N|펙|G7[0-6]|G8\d|G9[024]|윤곽|G32|드웰|G04/],
+    ["T·공구 선택 실수", "T 번호, M06, 보정 번호를 맞게 썼나?", /M06|공구가 장착|공구 테이블|T 지령|\[공구번호\]/],
+    ["기타 문법", "알람 문구를 다시 읽어 보았나?", /./]
+  ];
+  const catOf = text => CATS.find(c => c[2].test(String(text).split("→")[0]))[0];
+  const today = (back = 0) => new Date(Date.now() - back*864e5).toLocaleDateString("sv");
+  // 고친 모습은 규칙이 분명한 실수에만
+  function hint(cat, msg){
+    let m;
+    if(cat === "소수점 빼먹음" && (m = msg.match(/→\s*(\S+\.)\s*처럼/))) return m[1];
+    if(/^(D|H) 번호/.test(cat) && (m = msg.match(/현재 공구 (T\d+) 인데 ([DH]\d+)[\s\S]*→[^(]*?([DH]\d\d)\b/))) return `${m[1]}인데 ${m[2]} → ${m[3]}`;
+    if(cat === "이송 F 빼먹음") return "F 추가";
+    return "";
+  }
+  function put(cat, mode, n, date){
+    const it = db.stats[cat] || (db.stats[cat] = {n:0, last:"", line:"", hint:"", mode:{}});
+    it.n += n; it.mode[mode] = (it.mode[mode] || 0) + n; if(date > it.last) it.last = date;
+    return it;
+  }
+  function add(mode, name, msg){
+    const cat = catOf(name), it = put(cat, mode, 1, today());
+    const m = msg.match(/^줄 (\d+)/);
+    it.line = m ? (el("code").value.split("\n")[m[1] - 1] || "").trim().slice(0, 60) : "";
+    it.hint = hint(cat, msg);
+    db.log.push({d:today(), c:cat}); if(db.log.length > 3000) db.log.shift();
+  }
+  // 이전 버전 기록(문구별 횟수)을 새 분류로 옮긴다
+  if(db.items){
+    Object.values(db.items).forEach(o => put(catOf(o.name), o.mode, o.n, o.last || ""));
+    delete db.items; save();
+  }
+  // 이 코드를 기록해도 되는가: 기록 꺼짐 / 예제 그대로 / 불러온 파일에서 "아니오"
+  function allowed(mode){
+    const code = codeText();
+    if(!db.on || !code || db.examples.includes(hash(code))) return false;
+    const f = loaded[mode];
+    if(f){
+      if(f.answer === null) f.answer = confirm("불러온 코드입니다. 이번 알람을 '오답 통계' 기록에 넣을까요?\n(직접 짠 코드면 [확인], 참고용이면 [취소])");
+      return f.answer;
+    }
+    return true;
+  }
+  function record(){
+    const mode = appMode === "lathe" ? "선반" : "밀링";
+    watching = null;
+    const list = alarms.filter(a => label(a));
+    if(!allowed(mode)) return;
+    const h = mode + hash(codeText());
+    const now = list.map(a => label(a) + "\u0001" + lineText(a));
+    if(!db.seen.includes(h)){
+      const before = [...(db.active[mode] || [])];     // 고치지 않고 남아 있는 같은 실수는 다시 세지 않는다
+      const done = new Set();                           // 한 줄의 같은 분류는 1회
+      list.forEach((a, i) => {
+        const k = catOf(label(a)) + "|" + (a.match(/^줄 (\d+)/) || [])[1];
+        const j = before.indexOf(now[i]);
+        if(j >= 0){ before.splice(j, 1); done.add(k) }
+        else if(!done.has(k)){ done.add(k); add(mode, label(a), a) }
+      });
+      db.seen.push(h); if(db.seen.length > 500) db.seen.shift();
+    }
+    db.active[mode] = now; save();
+    watching = {mode, h}; runSeen = new Set();
+  }
+  // 재생 중에 뜨는 충돌 알람
+  setInterval(() => {
+    if(!watching || !db.on) return;
+    if(watching.h !== watching.mode + hash(codeText())){ watching = null; return }
+    for(const msg of runMsgs){
+      const name = label(msg); if(!name || runSeen.has(msg)) continue;
+      runSeen.add(msg);
+      const h = watching.h + "run" + hash(msg);
+      if(!db.seen.includes(h)){ db.seen.push(h); add(watching.mode, name, msg); save() }
+    }
+  }, 500);
+
+  const _check = checkProgram, _play = play, _example = loadExample, _read = readFile, _restore = restoreSaved;
+  const modeName = () => appMode === "lathe" ? "선반" : "밀링";
+  const safe = f => { try{ f() }catch(e){ console.warn("오답 통계 기록 실패", e) } };
+  checkProgram = function(){ const r = _check.apply(this, arguments); safe(record); return r };
+  play = function(){ const r = _play.apply(this, arguments); safe(record); return r };
+  loadExample = function(){ const r = _example.apply(this, arguments); safe(() => {
+    delete loaded[modeName()]; db.active[modeName()] = [];
+    const h = hash(codeText()); if(!db.examples.includes(h)){ db.examples.push(h); save() } }); return r };
+  readFile = function(ev){ if(ev && ev.target && ev.target.files && ev.target.files[0]){ loaded[modeName()] = {answer:null}; db.active[modeName()] = [] } return _read.apply(this, arguments) };
+  restoreSaved = function(){ const before = el("code").value, r = _restore.apply(this, arguments);
+    if(el("code").value !== before){ loaded[modeName()] = {answer:null}; db.active[modeName()] = [] } return r };
+  el("code").addEventListener("input", () => { if(!el("code").value.trim()){ delete loaded[modeName()]; db.active[modeName()] = [] } });
+
+  let week = false, open = false;
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text !== undefined) e.textContent = text; return e };
+  function render(){
+    const body = el("wkBody"); body.textContent = "";
+    let rows = Object.entries(db.stats).map(([cat, it]) => ({cat, it, n:it.n}));
+    if(week){
+      const from = today(6), cnt = {};
+      db.log.forEach(x => { if(x.d >= from) cnt[x.c] = (cnt[x.c] || 0) + 1 });
+      rows = rows.filter(r => cnt[r.cat]).map(r => ({...r, n:cnt[r.cat]}));
+    }
+    rows.sort((a, b) => b.n - a.n || b.it.last.localeCompare(a.it.last));
+    const max = rows.length ? rows[0].n : 1;
+    const card = (r, i) => {
+      const c = mk("div", "card"), top = mk("div", "top"), box = mk("span", "barbox"), bar = mk("span", "bar");
+      bar.style.width = (100*r.n/max) + "%"; box.append(bar);
+      top.append(mk("span", "rank", (i + 1) + "위"), mk("span", "name", r.cat), box, mk("span", "cnt", r.n + "회"));
+      c.append(top);
+      if(r.it.line){
+        const p = mk("div", "sub", "내 실수: "); p.append(mk("code", "", r.it.line));
+        if(r.it.hint) p.append(mk("span", "", /→/.test(r.it.hint) ? "  " + r.it.hint : "  → " + r.it.hint));
+        c.append(p);
+      }
+      c.append(mk("div", "sub", "확인: " + CATS.find(x => x[0] === r.cat)[1]));
+      if(!week) c.append(mk("div", "sub", Object.entries(r.it.mode).map(([m, n]) => m + " " + n + "회").join(" · ") + " · 마지막 " + r.it.last));
+      return c;
+    };
+    rows.slice(0, 3).forEach((r, i) => body.append(card(r, i)));
+    if(rows.length > 3){
+      const more = mk("button", "", open ? "▾ 나머지 접기" : `▸ 나머지 ${rows.length - 3}개 보기`);
+      more.id = "wkMore"; more.onclick = () => { open = !open; render() };
+      body.append(more);
+      if(open) rows.slice(3).forEach((r, i) => body.append(card(r, i + 3)));
+    }
+    if(!rows.length) body.append(mk("p", "", week ? "최근 7일 기록이 없습니다" : "아직 기록이 없습니다"));
+    el("wkAll").className = week ? "" : "on"; el("wkWeek").className = week ? "on" : "";
+    el("wkOn").checked = db.on;
+    el("wkNote").textContent = memOnly ? "이 브라우저에서는 저장할 수 없어, 창을 닫으면 기록이 사라집니다." : "";
+  }
+  const btn = document.createElement("button");
+  btn.id = "wkBtn"; btn.textContent = "오답 통계"; btn.style.cssText = "background:#f59e0b;color:#111;border-color:#f59e0b"; btn.title = "내가 자주 틀리는 알람 보기";
+  btn.onclick = () => { week = false; open = false; render(); el("wkWin").hidden = false };
+  el("wkAll").onclick = () => { week = false; render() };
+  el("wkWeek").onclick = () => { week = true; render() };
+  document.querySelector('button[onclick="openFile()"]').after(btn);
+  // 오답 통계 설명을 사용법 첫 탭(① 시작하기) 끝에 덧붙인다
+  const first = document.querySelector('#helpBody > div[data-p="0"]');
+  if(first) first.insertAdjacentHTML("beforeend", `<h3 id="wkHelp">오답 통계 (자주 틀리는 것 보기)</h3>
+    <p>연습하면서 <b>어떤 실수를 많이 하는지</b>를 자동으로 모아 보여 주는 기능입니다. 코드창 위의 주황색 <b>오답 통계</b> 버튼으로 엽니다.</p>
+    <h4>화면 보는 법</h4><ul>
+    <li><b>TOP 3</b>이 큰 카드로 나오고, 막대가 길수록 많이 틀린 것입니다.</li>
+    <li>카드의 <b>내 실수</b>는 가장 최근에 틀린 줄이고, <b>→</b> 뒤는 고친 모습입니다. 소수점, D·H 번호, F 누락만 보여 줍니다.</li>
+    <li><b>확인</b>은 다음에 코드를 쓸 때 스스로 점검할 질문입니다. 시험 직전에 이것만 읽어도 점검표가 됩니다.</li>
+    <li><b>▸ 나머지 N개 보기</b>를 누르면 4위부터 펼쳐지고, 다시 누르면 접힙니다.</li>
+    <li><b>전체</b>는 지금까지의 합계, <b>최근 7일</b>은 요즘 틀린 것만 보여 줍니다. 전체에서는 많은데 최근 7일에 없으면 고쳐진 실수입니다.</li></ul>
+    <h4>언제 기록되나</h4><ul>
+    <li><b>코드 검사</b>나 <b>재생</b>을 눌렀을 때 뜬 <b>알람</b>만 셉니다. 경고, <b>한 블록</b> 실행, 타이핑만 한 경우는 세지 않습니다.</li>
+    <li>같은 코드를 다시 검사하거나, 고치지 않은 줄의 같은 실수는 <b>다시 세지 않습니다.</b> 한 줄에서 같은 종류의 알람이 여러 건 떠도 1회입니다.</li>
+    <li><b>예제 코드</b>를 그대로 실행하면 세지 않습니다.</li>
+    <li><b>열기</b>나 <b>이전 코드</b>로 불러온 코드는 처음 검사할 때 <b>기록에 넣을지 묻습니다.</b> 직접 짠 코드면 [확인], 참고용이면 [취소]를 누르세요.</li>
+    <li>시뮬레이터가 알람을 내지 않는 실수(치수 오류, 가공 순서 등)는 통계에 나오지 않습니다.</li></ul>
+    <h4>저장과 백업</h4><ul>
+    <li>기록은 <b>이 PC의 이 브라우저에만</b> 저장되고 어디에도 전송하지 않습니다.</li>
+    <li>다른 PC나 다른 브라우저를 쓰거나, 인터넷 기록 삭제에서 <b>쿠키 및 사이트 데이터</b>를 지우면 기록이 사라집니다. 시크릿(InPrivate) 창에서는 창을 닫으면 사라집니다.</li>
+    <li><b>기록 내보내기</b>를 누르면 <code>mct_wrong_stats_날짜.json</code> 파일로 저장됩니다. 시험 전이나 PC를 바꾸기 전에 눌러 두세요.</li>
+    <li><b>기록 불러오기</b>로 그 파일을 고르면 통계가 되살아납니다. 합쳐지지 않고 <b>지금 기록이 파일 내용으로 바뀌므로</b>, 더 최근에 내보낸 파일을 쓰세요.</li>
+    <li>코드는 통계와 별개이니 <b>저장</b> 버튼으로 파일에 따로 보관하세요.</li></ul>
+    <h4>기록 관리</h4><ul>
+    <li><b>기록하기</b> 체크를 끄면 기록을 멈춥니다. <b>기록 초기화</b>는 모두 지웁니다. 학원 등 공용 PC에서는 사용 후 초기화하세요.</li></ul>`);
+  // 기록 내보내기 / 불러오기 (파일로 백업·PC 이동)
+  el("wkExp").onclick = () => {
+    const blob = new Blob([JSON.stringify({app:"mct-wrong-stats", v:1, stats:db.stats, log:db.log}, null, 1)], {type:"application/json"});
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "mct_wrong_stats_" + today() + ".json";
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  el("wkImp").onclick = () => el("wkFile").click();
+  el("wkFile").onchange = e => {
+    const file = e.target.files[0]; e.target.value = ""; if(!file) return;
+    const r = new FileReader();
+    r.onload = () => {
+      let d; try{ d = JSON.parse(r.result) }catch(x){ d = null }
+      if(!d || d.app !== "mct-wrong-stats" || !d.stats || typeof d.stats !== "object"){ alert("오답 통계 파일이 아닙니다."); return }
+      const stats = {}, names = new Set(CATS.map(c => c[0]));
+      for(const [k, v] of Object.entries(d.stats)){
+        if(!names.has(k) || !v || !(v.n > 0)) continue;
+        stats[k] = {n:Math.floor(v.n), last:String(v.last || ""), line:String(v.line || "").slice(0, 60), hint:String(v.hint || "").slice(0, 60), mode:{}};
+        for(const [m, n] of Object.entries(v.mode || {})) if((m === "밀링" || m === "선반") && n > 0) stats[k].mode[m] = Math.floor(n);
+      }
+      const log = (Array.isArray(d.log) ? d.log : []).filter(x => x && names.has(x.c) && /^\d{4}-\d\d-\d\d$/.test(x.d)).slice(-3000);
+      const total = o => Object.values(o).reduce((s, x) => s + x.n, 0);
+      if(!Object.keys(stats).length){ alert("불러올 기록이 없습니다."); return }
+      if(total(db.stats) > 0 && !confirm(`지금 기록(${total(db.stats)}회)이 파일의 기록(${total(stats)}회)으로 바뀝니다. 계속할까요?`)) return;
+      db.stats = stats; db.log = log; db.active = {}; db.seen = []; save(); render();
+    };
+    r.readAsText(file);
+  };
+  el("wkClose").onclick = () => el("wkWin").hidden = true;
+  el("wkOn").onchange = e => { db.on = e.target.checked; save() };
+  el("wkReset").onclick = () => { if(!confirm("오답 통계 기록을 모두 지울까요?")) return; db.stats = {}; db.log = []; db.active = {}; db.seen = []; save(); render() };
+})();
 </script>
 </body>
 </html>
