@@ -100,8 +100,14 @@ button.on{background:#f59f00;color:#fff}
 .al-hint{margin-top:6px;background:#fff9db;border:1px solid #f0d96b;color:#5c4a00;border-radius:4px;padding:6px 9px;font-size:13px;line-height:1.5}
 .al-more{font-size:12px;color:#64748b}
 .al-foot{display:flex;gap:8px;justify-content:flex-end;padding:10px 14px;border-top:1px solid #e2e8f0}
+.set-box{position:relative}#helpwin .hl-box{position:relative}#setwin .set-head,#lsetwin .set-head,#helpwin .set-head{cursor:move;touch-action:none;user-select:none}#setwin .set-head button,#lsetwin .set-head button,#helpwin .set-head button{cursor:pointer}
+.set-box::after{content:"";position:absolute;right:0;bottom:0;width:32px;height:32px;pointer-events:none;border-bottom-right-radius:8px;background:repeating-linear-gradient(135deg,#2563eb 0 6px,#fff 6px 9px);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.set-box::before{content:"↘ 끌어서 창 크기 조절";position:absolute;right:38px;bottom:6px;z-index:2;pointer-events:none;font-size:12px;font-weight:700;color:#fff;background:#2563eb;border-radius:12px;padding:3px 10px;opacity:.92}
+.set-box.full::after,.set-box.full::before{display:none}
+html #setwin,html #lsetwin{justify-content:flex-start}.set-box{resize:both;overflow:hidden;min-width:520px;min-height:260px;max-width:100vw;max-height:98vh;margin-left:calc((100vw - min(1400px,96vw))/2 - 2vw)}.set-box.full{resize:none;margin-left:0;max-height:100vh;left:0!important;top:0!important}
+.set-box>.set-head,.set-box>.set-body{zoom:var(--z,1.5)}.set-box.full{width:100vw;max-height:100vh;height:100vh;border-radius:0}#setwin:has(.full),#lsetwin:has(.full){padding:0}.set-box.full .set-body{flex:1}.setFull{margin-left:auto;margin-right:10px}
 #setwin{position:fixed;inset:0;background:#0009;z-index:70;display:flex;align-items:flex-start;justify-content:center;padding:4vh 2vw}
-.set-box{background:#eef2f7;border-radius:8px;width:min(980px,96vw);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 8px 40px #000a}
+.set-box{background:#eef2f7;border-radius:8px;width:min(1400px,96vw);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 8px 40px #000a}
 .set-head{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);color:#145da0}
 .set-body{padding:10px;overflow:auto;display:flex;flex-direction:column;gap:8px}
 #timerBox{display:inline-flex;align-items:center;gap:5px;margin-right:8px;padding:2px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;vertical-align:middle}
@@ -177,47 +183,179 @@ h1{font-size:17px}
 .hl-tabs{display:flex;gap:4px;padding:8px 12px 0;border-bottom:1px solid #cbd5e1}.hl-tabs button{border-radius:6px 6px 0 0;padding:7px 14px;font-size:14px}.hl-tabs button.on{background:#2563eb;color:#fff}
 .hl-body{overflow:auto;padding:14px 20px 20px;font-size:14.5px;line-height:1.65}.hl-body h3{margin:14px 0 6px;font-size:16px;color:#1d4ed8}.hl-body h3:first-child{margin-top:0}
 .hl-body ol,.hl-body ul{margin:4px 0 8px;padding-left:22px}.hl-body li{margin:3px 0}.hl-body code{background:#e2e8f0;border-radius:3px;padding:0 5px;font-family:Consolas,monospace}
+.hl-tabs{flex-wrap:wrap}.hl-tabs button{padding:7px 10px!important;font-size:13.5px!important}.hl-body h4{margin:10px 0 3px;font-size:14.5px;color:#334155}.hl-body pre.hl-code{background:#0f172a;color:#e2e8f0;padding:10px 14px;border-radius:6px;font:13.5px/1.55 Consolas,monospace;overflow:auto;margin:6px 0 10px}@media(min-width:1500px){.hl-box{width:min(1100px,92vw)}.hl-body{font-size:18px;line-height:1.7;padding:18px 28px 24px}.hl-body h3{font-size:21px}.hl-body h4{font-size:18px}.hl-body pre.hl-code{font-size:16.5px}.hl-tabs button{font-size:16px!important;padding:9px 14px!important}}
+.hl-body li.hl-warn{background:#fff7ed;border-left:3px solid #f59e0b;padding:3px 8px;list-style:none;margin-left:-18px}
 .hl-body .ok{color:#15803d}.hl-body .no{color:#b91c1c}.hl-body table{border-collapse:collapse;margin:6px 0}.hl-body td{border:1px solid #cbd5e1;padding:3px 9px}
-#helpBtn.new{animation:hlp 1.6s ease-in-out infinite}@keyframes hlp{50%{box-shadow:0 0 0 4px #60a5fa88}}
+.hdrL{display:flex;align-items:center;gap:16px;flex-wrap:nowrap;flex:1 1 auto}.hdrL h1{white-space:nowrap}#helpBtn{white-space:nowrap;flex:none;margin:0 auto;font-size:24px;font-weight:800;padding:10px 30px;background:#16a34a;color:#fff;border:2px solid #15803d;border-radius:8px;box-shadow:0 2px 6px #15803d66}#helpBtn:hover{background:#15803d}#helpBtn.new{animation:hlp 1.6s ease-in-out infinite}@keyframes hlp{50%{box-shadow:0 0 0 5px #4ade80aa}}
 </style>
 </head>
 <body>
 <div class="app">
-<header><h1 id="h1Title">MCT, CNC 수기 연습 시뮬레이터</h1><div><span id="modeSw" title="연습할 기계를 선택합니다. 모드마다 코드가 따로 보관됩니다"><button id="modeMct" class="on" onclick="setMode('mct')">MCT (머시닝)</button><button id="modeLathe" onclick="setMode('lathe')">CNC 선반</button></span> <span id="timerBox" title="연습 시간 측정: 스톱워치(0부터 증가) 또는 타이머(설정 시간에서 감소)"><span>⏱</span><span id="tmDisp">00:00:00</span><button id="tmGo" class="primary" onclick="tmToggle()">▶ 시작</button><button onclick="tmReset()">초기화</button><select id="tmMode" onchange="tmReset()"><option value="up">스톱워치</option><option value="down">타이머</option></select><span id="tmSetWrap" hidden><input type="number" id="tmMin" value="120" min="1" max="600" onchange="tmReset()"> 분</span></span> <button id="setBtn" class="primary" onclick="toggleSettings()" title="소재 크기·격자·G54 원점·공구 반경 보정 테이블 등 기본값">⚙ 기본 설정</button> <button id="helpBtn" onclick="toggleHelp()" title="처음 사용하는 분을 위한 사용법">❓ 사용법</button> <button id="cmpBtn" onclick="toggleCompare()" title="두 수기 코드를 좌우로 놓고 다른 부분을 색으로 표시">⇄ 코드 비교</button> <button onclick="resetView()">화면 초기화</button> <button onclick="toggleFullscreen()">전체 화면</button></div></header>
+<header><div class="hdrL"><h1 id="h1Title">MCT, CNC 수기 연습 시뮬레이터</h1><button id="helpBtn" onclick="toggleHelp()" title="처음 사용하는 분을 위한 사용법">❓ 사용법</button></div><div><span id="modeSw" title="연습할 기계를 선택합니다. 모드마다 코드가 따로 보관됩니다"><button id="modeMct" class="on" onclick="setMode('mct')">MCT (머시닝)</button><button id="modeLathe" onclick="setMode('lathe')">CNC 선반</button></span> <span id="timerBox" title="연습 시간 측정: 스톱워치(0부터 증가) 또는 타이머(설정 시간에서 감소)"><span>⏱</span><span id="tmDisp">00:00:00</span><button id="tmGo" class="primary" onclick="tmToggle()">▶ 시작</button><button onclick="tmReset()">초기화</button><select id="tmMode" onchange="tmReset()"><option value="up">스톱워치</option><option value="down">타이머</option></select><span id="tmSetWrap" hidden><input type="number" id="tmMin" value="120" min="1" max="600" onchange="tmReset()"> 분</span></span> <button id="setBtn" class="primary" onclick="toggleSettings()" title="소재 크기·격자·G54 원점·공구 반경 보정 테이블 등 기본값">⚙ 기본 설정</button> <button id="cmpBtn" onclick="toggleCompare()" title="두 수기 코드를 좌우로 놓고 다른 부분을 색으로 표시">⇄ 코드 비교</button> <button onclick="resetView()">화면 초기화</button> <button onclick="toggleFullscreen()">전체 화면</button></div></header>
 <div id="helpwin" hidden><div class="hl-box"><div class="set-head"><strong>❓ 사용법 · 처음 사용하는 분을 위한 안내</strong><button class="danger" onclick="toggleHelp(false)">닫기 ✕</button></div>
-<div class="hl-tabs"><button class="on" data-t="0" onclick="helpTab(0)">① 시작하기</button><button data-t="1" onclick="helpTab(1)">② 알람 읽는 법</button><button data-t="2" onclick="helpTab(2)">③ 코드 작성 규칙</button><button data-t="3" onclick="helpTab(3)">④ 측정 · 기타</button></div>
+<div class="hl-tabs"><button class="on" data-t="0" onclick="helpTab(0)">① 따라 하기</button><button data-t="1" onclick="helpTab(1)">② 화면 구성</button><button data-t="2" onclick="helpTab(2)">③ 기본 설정</button><button data-t="3" onclick="helpTab(3)">④ 알람·경고</button><button data-t="4" onclick="helpTab(4)">⑤ 코드 규칙</button><button data-t="5" onclick="helpTab(5)">⑥ 통계</button><button data-t="6" onclick="helpTab(6)">⑦ 측정·기타</button></div>
 <div class="hl-body" id="helpBody">
-<div data-p="0"><h3>5단계로 시작하기</h3><ol>
-<li><b>기계 선택</b> — 위쪽의 <code>MCT (머시닝)</code> / <code>CNC 선반</code> 중 연습할 기계를 고릅니다. 기계마다 코드가 따로 보관되고, 이 브라우저에 자동 저장됩니다.</li>
-<li><b>⚙ 기본 설정</b> — 소재 크기, 원점(G54), 공구 테이블(T01~T08)을 정하고 <b>반드시 「적용」 버튼</b>을 눌러야 반영됩니다.</li>
-<li><b>코드 입력</b> — 코드 칸에 직접 씁니다. 처음이라면 <code>예제 코드</code>를 불러와 구조를 먼저 보세요.</li>
-<li><b>코드 검사</b> — 코드의 문법 알람과 경고를 확인해 아래 알람 칸에 보여 줍니다. 알람이 0건이 될 때까지 고칩니다. (재생이나 한 블록을 누르면 자동으로도 검사합니다.)</li>
-<li><b>재생</b> — <code>▶ 재생</code> 으로 절삭을 보고, <code>한 블록</code> 으로 한 줄씩 확인하고, <code>■ 처음부터</code> 로 되돌립니다. 다 깎은 뒤 <code>📏 치수 측정</code> 으로 도면 치수와 맞는지 확인합니다.</li></ol>
-<h3>저장</h3><ul><li><code>저장</code> / <code>열기</code> 로 코드를 파일로 보관하세요. 브라우저에 자동 저장되지만, 브라우저 데이터를 지우거나 다른 컴퓨터로 옮기면 사라질 수 있습니다.</li></ul></div>
-<div data-p="1" hidden><h3>알람과 경고</h3><ul><li><b>알람</b> — 문법에 맞지 않는 코드입니다. 해당 블록에서 프로그램이 멈춥니다(「알람 시 정지」 옵션).</li><li><b>경고</b> — 문법은 맞지만 위험하거나 의도와 다를 수 있는 코드입니다(예: 구멍 깊이 Z0).</li></ul>
+<div data-p="0"><h3>처음이라면: 10분 따라 하기</h3>
+<p>코드를 한 줄도 몰라도 아래 순서대로 한 번 해 보면 이 프로그램의 흐름을 알 수 있습니다. 이 프로그램은 <b>직접 쓴 NC 코드(수기 프로그램)</b>를 검사하고, 소재가 깎이는 모습으로 확인하는 연습 도구입니다.</p>
+<ol class="hl-steps">
+<li><b>기계 고르기</b> — 화면 맨 위의 <code>MCT (머시닝)</code> / <code>CNC 선반</code> 중 연습할 기계를 누릅니다. 기계마다 코드가 따로 보관됩니다.</li>
+<li><b>설정 확인</b> — <code>⚙ 기본 설정</code>에서 소재 크기와 공구 테이블이 연습할 문제와 맞는지 봅니다. 값을 바꿨다면 <b>반드시 「적용」</b>을 눌러야 합니다. (자세한 내용은 ③ 기본 설정)</li>
+<li><b>예제로 감 잡기</b> — 왼쪽 코드창 위의 <code>예제 코드</code>를 누르면 완성된 코드가 들어옵니다. <code>코드 검사</code>를 눌러 알람이 0건인 것을 보고, <code>▶ 재생</code>을 눌러 깎이는 모습을 봅니다.</li>
+<li><b>일부러 틀려 보기</b> — 코드의 <code>Z-3.</code> 에서 소수점(.)을 지우고 <code>코드 검사</code>를 누릅니다. 알람 창이 뜨면 그 항목을 <b>클릭</b>합니다. 틀린 줄로 이동합니다. 다시 점을 찍고 검사하면 알람이 사라집니다.</li>
+<li><b>내 코드로 해 보기</b> — 코드창을 비우고 직접 씁니다. 다 쓰면 <code>코드 검사</code> → 알람 0건이 되도록 고치기 → <code>▶ 재생</code> 순서입니다.</li>
+<li><b>결과 확인</b> — 다 깎은 뒤 <code>📏 치수 측정</code>으로 도면 치수와 맞는지 잽니다. 알람이 없어도 좌표를 잘못 쓰면 모양이 틀리므로 이 단계가 중요합니다.</li>
+<li><b>저장</b> — <code>저장</code> 버튼으로 코드를 파일로 보관합니다. (자동 저장도 되지만 브라우저 데이터를 지우면 사라집니다.)</li></ol>
+<h3>따라 쳐 보는 첫 코드 (MCT)</h3>
+<p>소재 70×70×28, 기본 공구 테이블(T01 평엔드밀 Ø10)일 때 알람 없이 돌아가는 가장 단순한 코드입니다. 중앙에 폭 10mm, 깊이 3mm 홈을 한 줄 팝니다. 줄 끝의 <code>.</code>(소수점)을 빼먹지 마세요.</p>
+<pre class="hl-code">%
+O0001 (FIRST)
+G17 G40 G49 G54 G80 G90
+G91 G28 Z0.
+G90
+T01 M06
+S2000 M03 M08
+G00 X-10. Y35.
+G43 H01 Z50.
+G00 Z5.
+G01 Z-3. F300
+G01 X80.
+G00 Z50.
+M05
+M09
+G91 G28 Z0.
+M30
+%</pre>
+<p><b>줄별 의미</b></p><ul>
+<li><code>%</code> 와 <code>O0001</code> — 프로그램의 시작과 번호. 맨 끝에도 <code>%</code>.</li>
+<li><code>G17 G40 G49 G54 G80 G90</code> — 앞 프로그램의 상태를 지우고(평면, 보정 취소, 사이클 취소) 작업 좌표계 G54, 절대 지령으로 시작.</li>
+<li><code>G91 G28 Z0.</code> — Z축을 기계 원점으로 올립니다. <code>G90</code>으로 다시 절대 지령.</li>
+<li><code>T01 M06</code> — 1번 공구로 교환. <code>S2000 M03 M08</code> — 주축 정회전 2000, 절삭유 ON.</li>
+<li><code>G00 X-10. Y35.</code> — 소재 밖 시작 위치로 급속 이동. <code>G43 H01 Z50.</code> — 길이 보정을 적용하며 Z50 으로.</li>
+<li><code>G00 Z5.</code> → <code>G01 Z-3. F300</code> — 소재 가까이 급속으로 내려와서 절삭 이송으로 3mm 파고들기. <code>G01 X80.</code> — 홈을 팝니다.</li>
+<li><code>G00 Z50.</code> 로 빠져나온 뒤 <code>M05</code>(주축 정지) <code>M09</code>(절삭유 OFF) <code>G91 G28 Z0.</code> <code>M30</code>(종료).</li></ul>
+<h3>따라 쳐 보는 첫 코드 (CNC 선반)</h3>
+<p>소재 Ø50, 기본 선반 설정에서 외경을 1mm 깎는 가장 단순한 코드입니다.</p>
+<pre class="hl-code">%
+O0301
+G28 U0. W0.
+G50 S2000
+G40
+T0101
+G96 S150 M03
+G00 X48. Z2.
+G01 Z-30. F0.2
+G01 X52.
+G00 X150. Z150.
+M05
+M30
+%</pre>
+<p><b>이 코드가 하는 일:</b> 지름 50mm 봉재의 바깥쪽을 길이 30mm만큼 지름 48mm가 되도록 깎습니다(반지름으로 1mm). 줄 끝의 <code>.</code>(소수점)을 빼먹지 마세요. 소수점이 없으면 1/1000 로 읽혀 <code>Z-30</code> 이 -0.030mm 가 됩니다.</p>
+<p><b>줄별 의미</b></p><ul>
+<li><code>%</code> 와 <code>O0301</code> — 프로그램의 시작과 번호. 맨 끝에도 <code>%</code>.</li>
+<li><code>G28 U0. W0.</code> — 공구를 <b>기계 원점으로 복귀</b>시킵니다. <code>U</code>·<code>W</code>는 증분(지금 위치에서 얼마나) 좌표라서 <code>U0. W0.</code> 은 "현재 위치를 거쳐 원점으로"라는 뜻입니다. <b>프로그램의 첫 이동</b>이어야 하며, 없으면 알람이 납니다.</li>
+<li><code>G50 S2000</code> — <b>주축 최고 회전수를 2000rpm 으로 제한</b>합니다. 정속 절삭(G96)은 지름이 작아질수록 회전수가 올라가므로, 상한이 없으면 위험합니다. <code>M03</code>·<code>G96</code> 보다 앞에 있어야 합니다.</li>
+<li><code>G40</code> — 노즈 R 보정 취소(앞 프로그램의 상태를 지우는 안전 습관, 없으면 경고).</li>
+<li><code>T0101</code> — 공구 교환. 앞 두 자리 <b>01</b> = 1번 공구(터릿 위치), 뒤 두 자리 <b>01</b> = 1번 공구 보정(길이·노즈 R). 선반은 <code>M06</code> 을 쓰지 않습니다.</li>
+<li><code>G96 S150 M03</code> — <code>G96</code> 은 <b>정속 절삭</b>: 지름이 변해도 절삭 속도를 150m/min 로 유지하도록 회전수가 자동으로 바뀝니다. <code>M03</code> 은 주축 정회전. (일정한 회전수로 돌리고 싶으면 <code>G97 S1000 M03</code> 처럼 씁니다.)</li>
+<li><code>G00 X48. Z2.</code> — 급속으로 접근. <b>선반의 X 는 지름값</b>입니다(X48. = 지름 48mm). <code>Z2.</code> 는 소재 끝면(Z0)에서 2mm 앞.</li>
+<li><code>G01 Z-30. F0.2</code> — 절삭 이송으로 Z-30 까지 외경을 깎습니다. <code>F0.2</code> 는 주축 1회전당 0.2mm(G99 상태).</li>
+<li><code>G01 X52.</code> — 소재 밖(지름 52)으로 빠져나옵니다. 깎은 면에 흔적이 남지 않도록 소재 바깥으로 나가는 습관입니다.</li>
+<li><code>G00 X150. Z150.</code> — 공구를 소재에서 멀리 떨어진 안전 위치로 보냅니다(공구 교환·측정이 편한 곳).</li>
+<li><code>M05</code> — 주축 정지. <code>M30</code> — 프로그램 끝. (선반은 공구 교환에 <code>M06</code> 을 쓰지 않으므로, 끝낼 때 주축은 <b>M05 로 직접</b> 끕니다.)</li></ul>
+<p class="hl-tip">💡 <b>이송 단위(G98/G99):</b> <code>F0.2</code> 처럼 회전당 이송(mm/rev)을 쓸 때 <code>G99</code> 를 따로 쓰지 않아도 됩니다. 이 시뮬레이터는 처음부터 G99(회전당)로 시작합니다. 실제 기계는 기본이 G98(분당 mm/min)일 수도 있으니, 기계의 기본값을 확인하세요. F 값과 단위가 안 맞아 보이면 경고가 납니다.</p>
+<h4>선반이 처음이라면 꼭 알아 둘 것</h4><ul>
+<li><b>X 는 지름, Z 는 길이 방향</b>입니다. 공구가 소재에서 멀어지는 쪽이 +X, 척에서 멀어지는 쪽(소재 끝면 쪽)이 +Z 입니다. 소재 끝면이 보통 Z0.</li>
+<li><b>시작 순서</b>는 <code>G28 U0. W0.</code> → <code>G50 S____</code> → <code>G40</code> → <code>T0101</code> → <code>G96/G97 S__ M03</code> 입니다. 이 순서를 그대로 외우면 시작 알람이 거의 없습니다.</li>
+<li><b>끝 순서</b>는 안전 위치로 이동 → <code>M05</code> → (필요하면 <code>M09</code>) → <code>M30</code> 입니다.</li>
+<li>코드를 쓴 뒤 <code>코드 검사</code> → 알람 0건 → <code>▶ 재생</code> → 단면에서 <code>📏 치수 측정</code> 으로 지름·길이를 확인하세요.</li></ul></div>
+
+<div data-p="1" hidden><h3>화면 구성</h3>
+<h4>맨 위 줄</h4><ul>
+<li><code>MCT (머시닝)</code> / <code>CNC 선반</code> — 연습할 기계 선택. 기계마다 코드와 설정이 따로입니다.</li>
+<li><code>⏱ 시작 / 초기화</code> — 연습 시간을 재는 스톱워치입니다. 옆 선택 칸을 <b>타이머</b>로 바꾸면 정해 둔 시간(분)에서 줄어듭니다. 시험 시간 연습용입니다.</li>
+<li><code>⚙ 기본 설정</code> — 소재·원점·공구 테이블. <code>❓ 사용법</code> — 이 창. <code>⇄ 코드 비교</code> — 두 코드의 차이를 색으로 표시.</li>
+<li><code>화면 초기화</code> — 3D 화면의 시점을 처음으로. <code>전체 화면</code> — 화면을 꽉 채웁니다.</li></ul>
+<h4>왼쪽: 코드창</h4><ul>
+<li>줄 번호가 있고, 실행 중인 줄은 강조되며, <b>알람이 난 줄은 빨갛게</b> 표시됩니다.</li>
+<li><code>예제 코드</code> 예제 불러오기 · <code>이전 코드</code> 마지막 자동 저장본 · <code>🔍 검색</code> (<code>Ctrl+F</code>) · <code>코드 검사</code> · <code>저장</code> · <code>열기</code></li>
+<li><code>오답 통계</code>(빨강), <code>경고 통계</code>(노랑) — ⑥ 통계 참고. <code>가−</code> <code>가＋</code> 코드 글씨 크기.</li></ul>
+<h4>오른쪽: 시뮬레이터</h4><ul>
+<li><b>3D 화면</b> — 마우스 왼쪽 드래그 회전, 휠 확대/축소, 오른쪽 드래그 이동. 길을 잃으면 <code>화면 초기화</code>.</li>
+<li><code>▶ 재생</code> 처음(또는 멈춘 곳)부터 실행 · <code>❚❚ 일시정지</code> · <code>한 블록</code> 한 줄씩 실행 · <code>■ 처음부터</code> 소재를 원래대로 되돌림 · <code>〰 경로</code> 공구 이동선 표시(단축키 <code>P</code>, 빨강=급속, 그 외=절삭)</li>
+<li><code>속도</code> — 재생 속도(1~10). <code>표시</code> — 막대를 끌면 프로그램의 원하는 지점까지 한 번에 깎은 상태를 보여 줍니다.</li>
+<li><b>상태창</b> — 지금 실행 중인 블록, 공구 좌표(X Y Z), 사용 중인 공구가 나오고, 그 아래에 <b>알람·경고 목록</b>이 나옵니다.</li>
+<li>선반은 화면 보기(2D+3D / 2D 단면 / 3D), 상하 대칭, 화면 맞춤 같은 버튼이 더 있습니다.</li></ul></div>
+
+<div data-p="2" hidden><h3>⚙ 기본 설정</h3>
+<p>소재와 공구를 <b>연습할 문제와 똑같이</b> 맞추는 곳입니다. 값을 바꾼 뒤 <b>「적용」을 눌러야 반영</b>됩니다(닫기만 하면 버려집니다).</p>
+<p class="hl-tip">💡 <b>창이 작아 답답하면:</b> 창 맨 위 <b>⛶ 전체 화면</b> 버튼으로 화면 가득 크게 보고(다시 누르면 원래 크기), 또는 창 <b>오른쪽 아래 모서리의 파란 줄무늬 삼각형(↘ 끌어서 창 크기 조절)</b>을 마우스로 끌어 원하는 크기로 바꿀 수 있습니다. <b>창을 키우면 글씨와 입력칸도 같이 커지고, 줄이면 같이 작아집니다.</b> 창 <b>제목줄을 마우스로 끌면 창을 옮길 수 있고</b>, 제목줄의 빈 곳을 더블클릭하면 처음 위치로 돌아옵니다. (이 사용법 창도 제목줄을 끌어 옮길 수 있습니다.) MCT·선반 설정 창 모두 같습니다. 창 크기는 다시 열면 처음 크기로 돌아옵니다.</p>
+<h4>MCT 설정</h4><ul>
+<li><b>소재 X / Y / Z</b> — 소재 크기(mm). 처음은 70×70×28. 크기를 바꾸면 좌표 오타 알람의 기준도 같이 달라집니다.</li>
+<li><b>격자 크기</b> — 작을수록 정밀하지만 느립니다. 처음은 0.05mm(기본).</li>
+<li><b>G54 원점</b> — 소재의 어느 곳을 X0 Y0으로 할지(좌측 앞, 중앙 앞 … 정중앙). Z0 은 소재 윗면입니다. 문제의 도면 원점과 맞추세요.</li>
+<li><b>공구 경로 / 공구 이름표</b> — 3D에서 이동선, 공구 번호·종류 표시. <b>엔드밀면 색 / 챔퍼면 색 표시</b> — 깎인 면을 색으로 구분.</li>
+<li><b>하부 여유 / 물림 깊이 / 바이스 표시 / 바이스 충돌 검사</b> — 소재를 잡는 바이스와 받침 높이 설정. 충돌 검사를 끄면 공구가 바이스에 부딪혀도 알람이 안 뜹니다.</li>
+<li><b>챔퍼밀 선단 Ø</b> — 0 이면 끝이 뾰족한 90° 챔퍼밀입니다.</li>
+<li><b>알람 시 정지</b> — 켜면 알람이 난 블록에서 프로그램이 멈춥니다(실제 기계처럼). 끄면 알람만 표시하고 끝까지 진행합니다.</li>
+<li><b>소수점 없으면 1/1000 (Fanuc)</b> — 켜면 <code>X10</code>을 0.010mm 로 읽습니다(실제 Fanuc 방식). 꺼 두면 10mm 로 읽습니다.</li>
+<li><b>사이클에 F 없으면 알람 (시험 규칙)</b> — 켜면 G73/G81~G84 줄마다 F를 직접 써야 합니다.</li></ul>
+<h4>공구 테이블 (T01~T08)</h4><ul>
+<li>공구마다 <b>종류</b>와 <b>지름</b>을 고르면 <b>반경 보정값(D)이 지름의 절반으로 자동</b> 입력됩니다. 직접 고칠 수도 있습니다. <code>G41/G42 D__</code> 가 이 값을 불러 씁니다.</li>
+<li><b>처음 상태</b>: T01 평엔드밀 Ø10 · T02 센터드릴 Ø4 · T03 드릴 Ø6.8 · T04 탭 M8 · T05 챔퍼밀 90° Ø6 · T06 볼엔드밀 Ø3 · T07 볼엔드밀 Ø6 · T08 볼엔드밀 Ø8.</li>
+<li><code>기본값으로</code> 버튼을 누르면 위 처음 상태로 돌아갑니다(그 뒤 「적용」).</li>
+<li class="hl-warn"><b>주의:</b> 바꾼 값은 <b>이 브라우저에 저장</b>되어 다음에 열 때도 그대로입니다. 연습 전에 공구 테이블이 문제와 맞는지 꼭 확인하세요. 코드의 <code>T05</code>, <code>H05</code>, <code>D05</code> 등은 이 표의 번호입니다.</li></ul>
+<h4>선반 설정</h4><ul>
+<li><b>소재 지름 / 소재 길이 / 면삭 여유 / 돌출 길이 / 안지름</b> — 봉재 소재와 척 밖으로 나온 길이, 이미 뚫린 파이프(안지름)를 설정합니다.</li>
+<li><b>홈 X(지름) / 홈 Z</b> — <code>G28</code>이 돌아가는 기계 원점 위치. <b>척 반경</b> — 척 크기.</li>
+<li>공구 테이블(T01~)에는 <b>노즈R</b>(보정), <b>폭·Ø</b>(홈 바이트 폭 또는 드릴 지름)를 입력합니다.</li>
+<li><b>알람 시 정지</b>, <b>소수점 없으면 1/1000</b> 은 MCT와 같습니다.</li></ul></div>
+
+<div data-p="3" hidden><h3>알람과 경고</h3>
+<ul><li><b>알람</b> — 규칙에 어긋난 코드. 「알람 시 정지」가 켜져 있으면 <b>첫 알람이 난 줄에서 프로그램이 멈춥니다.</b> 반드시 고쳐야 합니다.</li>
+<li><b>경고</b> — 멈추지는 않지만 위험하거나 습관상 고치는 것이 좋은 코드(예: 종료 전 Z축 원점 복귀 안 함, 구멍 깊이 Z0). 상태창 아래 목록과 <code>경고 통계</code> 버튼에서 봅니다.</li></ul>
+<h3>알람 창 사용법</h3>
+<ul><li><code>코드 검사</code>(또는 재생, 한 블록)에서 알람이 있으면 <b>알람 창</b>이 뜹니다. 한 항목마다 <b>줄 번호, 그 줄의 코드, 💡 고치는 방법</b>이 나옵니다.</li>
+<li>항목을 <b>클릭</b>하면 코드창의 그 줄로 이동하고, <code>해당 줄로 이동</code> 은 첫 알람 줄로 갑니다. 알람 창은 12건까지 보여 주고 나머지는 상태창 아래 목록에 나옵니다.</li>
+<li>알람이 여러 건이면 <b>맨 위(가장 앞 줄)부터</b> 고치세요. 앞의 실수 때문에 뒤의 알람이 따라 뜨는 경우가 많습니다.</li></ul>
 <h3>메시지 읽는 법</h3><p>예: <code>줄 9: [알람 문법] G01 블록에 I 주소를 사용할 수 없습니다 → I 는 원호(G02/G03)의 중심 좌표에만 사용합니다</code></p>
-<ul><li><b>줄 9</b> — 몇 번째 줄인지</li><li><b>[알람 문법]</b> — 알람 종류</li><li><b>→ 뒤의 문장</b> — 고치는 방법</li></ul>
-<h3>자주 만나는 알람</h3><ul><li>소수점 누락: <code>X10</code> → <code>X10.</code></li><li>% 또는 O번호 또는 프로그램 종료(M30/M02) 누락, 종료 뒤에 코드를 쓴 경우</li><li>같은 G/M코드를 한 블록에 두 번 쓴 경우</li><li>G41/G42 없이 D, G43 없이 H를 쓴 경우</li><li>M30 앞에 M05(주축 정지)·M09(절삭유 정지)를 빠뜨린 경우</li></ul></div>
-<div data-p="2" hidden><h3>프로그램의 기본 틀 (공통)</h3><p><code>%</code> → <code>O0001</code> → 본문 → <code>M30</code>(또는 <code>M02</code>) → <code>%</code> 순서입니다. O번호 줄에는 번호와 주석만 쓰고, 코드는 다음 줄부터 씁니다.</p>
-<h3>MCT (머시닝)</h3><ul><li><b>탭 알람:</b> 탭 공구는 G84 로만 가공합니다. G84 는 탭 공구에만 쓰고, 같은 위치에 탭보다 작은 드릴 구멍이 먼저 있어야 합니다.</li><li>좌표에는 소수점이 필요합니다. <code>X10.</code></li><li><code>G43 H04 Z50.</code> 처럼 <b>H는 G43과 같은 블록</b>에, <code>G41 D04</code> 처럼 <b>D는 G41/G42와 함께</b> 씁니다.</li><li>리지드 탭: <code>M29 S500</code> 를 <b>G84 바로 앞 블록</b>에 따로 씁니다.</li><li>고정 사이클은 <code>R점</code> 보다 <code>Z</code> 가 아래여야 하고, 끝나면 <code>G80</code>으로 취소합니다.</li><li><code>G28</code> 은 G91과 함께 <code>G91 G28 Z0.</code> 처럼 씁니다(G90 상태면 위험).</li></ul>
-<h3>CNC 선반</h3><ul><li>절대는 <code>X Z</code>, 증분은 <code>U W</code> 입니다. <span class="no"><b>G91은 쓰지 않습니다</b></span>(G코드 체계 A).</li><li><code>G28 U0. W0.</code> 처럼 증분으로 지령합니다.</li><li>정삭 <code>G70</code> 에는 노즈 R 보정 <code>G42</code>(내경은 G41)가 반드시 필요합니다. 황삭에는 필요하지 않습니다.</li><li>M30 앞에는 <code>M09</code>, <code>M05</code> 를 먼저 씁니다.</li></ul>
+<ul><li><b>줄 9</b> — 몇 번째 줄인지 · <b>[알람 문법]</b> — 종류 · <b>→ 뒤의 문장</b> — 고치는 방법</li></ul>
+<h3>자주 만나는 알람</h3><ul>
+<li>소수점 누락: <code>X10</code> → <code>X10.</code> (소수점이 없으면 1/1000 로 읽혀 원호 알람 같은 엉뚱한 알람이 따라 뜨기도 합니다)</li>
+<li>% 또는 O번호 또는 프로그램 종료(M30/M02) 누락, 종료 뒤에 코드를 쓴 경우</li>
+<li>같은 G/M코드를 한 블록에 두 번 쓴 경우</li>
+<li>G41/G42 없이 D, G43 없이 H를 쓴 경우 · G43 H 번호가 현재 공구(T)와 다른 경우</li>
+<li>M30 앞에 M05(주축 정지)·M09(절삭유 정지)를 빠뜨린 경우</li>
+<li>MCT 시작 줄에 G17·G40·G49·G80 이 없거나 G54(공작물 좌표계)를 안 쓴 경우</li>
+<li>G43(공구 길이 보정) 없이 절삭을 시작한 경우</li>
+<li>고정 사이클(G73, G81~G84) 뒤에 G80 으로 취소하지 않고 다음 이동·공구 교환·종료로 넘어간 경우</li>
+<li>선반 시작에 G28 U0. W0. 가 없거나, 주축을 돌리기 전에 G50 S(최고 회전수)가 없는 경우</li>
+<li>S·F 값이나 좌표에 0 이 하나 더 붙은 것 같은 큰 값 (「오타가 아닌지 확인해 주십시오」 알람)</li></ul>
+<p>※ MCT 종료 전 <code>G91 G28 Z0.</code> 이 없는 것, 선반 시작에 G40 이 없는 것은 알람이 아니라 <b>경고</b>입니다.</p>
+<p>※ <b>알람이 없어도 정답은 아닙니다.</b> 좌표나 R 값을 잘못 써도 알람 없이 그대로 가공됩니다. 다 깎은 뒤 <code>📏 치수 측정</code>으로 도면과 비교하세요.</p></div>
+
+<div data-p="4" hidden><h3>프로그램의 기본 틀 (공통)</h3><p><code>%</code> → <code>O0001</code> → 본문 → <code>M30</code>(또는 <code>M02</code>) → <code>%</code> 순서입니다. O번호 줄에는 번호와 주석만 쓰고, 코드는 다음 줄부터 씁니다.</p>
+<h3>MCT (머시닝)</h3><ul><li><b>시작 줄</b>에는 앞 프로그램의 상태를 지우도록 <code>G17 G40 G49 G54 G80 G90</code> 처럼 <b>G17·G40·G49·G80</b> 과 <b>G54(작업 좌표계)</b> 를 반드시 씁니다. G54 는 한 번 지령하면 유지되므로 첫 이동 전에만 있으면 됩니다. 종료할 때는 <code>G91 G28 Z0.</code> 으로 Z축을 복귀시킵니다(없으면 경고).</li><li><b>탭 알람:</b> 탭 공구는 G84 로만 가공합니다. G84 는 탭 공구에만 쓰고, 같은 위치에 탭보다 작은 드릴 구멍이 먼저 있어야 합니다.</li><li>좌표에는 소수점이 필요합니다. <code>X10.</code></li><li><code>G43 H04 Z50.</code> 처럼 <b>H는 G43과 같은 블록</b>에, <code>G41 D04</code> 처럼 <b>D는 G41/G42와 함께</b> 씁니다.</li><li>리지드 탭: <code>M29 S500</code> 를 <b>G84 바로 앞 블록</b>에 따로 씁니다.</li><li>고정 사이클은 <code>R점</code> 보다 <code>Z</code> 가 아래여야 하고, 끝나면 <code>G80</code>으로 취소합니다.</li><li><code>G28</code> 은 G91과 함께 <code>G91 G28 Z0.</code> 처럼 씁니다(G90 상태면 위험).</li><li>공구 교환 뒤 절삭 전에 <code>G43 H__ Z__</code> 로 길이 보정을 지령합니다. 고정 사이클 뒤에는 다음 공정 전에 반드시 <code>G80</code> 을 씁니다.</li></ul>
+<h3>CNC 선반</h3><ul><li>절대는 <code>X Z</code>, 증분은 <code>U W</code> 입니다. <span class="no"><b>G91은 쓰지 않습니다</b></span>(G코드 체계 A).</li><li><code>G28 U0. W0.</code> 처럼 증분으로 지령합니다.</li><li><b>시작</b>은 <code>G28 U0. W0.</code> → <code>G50 S2000</code>(주축 최고 회전수, 주축을 돌리기 전에 꼭) → <code>G40</code> 순서가 기본입니다. 원점을 G54 로 잡는 경우 <code>G50</code> 은 S 만 써도 됩니다. G40 이 없으면 경고가 뜹니다.</li><li>정삭 <code>G70</code> 에는 노즈 R 보정 <code>G42</code>(내경은 G41)가 반드시 필요합니다. 황삭에는 필요하지 않습니다.</li><li>M30 앞에는 <code>M09</code>, <code>M05</code> 를 먼저 씁니다.</li></ul>
 <h3>쓸 수 없는 것</h3><ul><li>서브프로그램(M98/M99), G10 등 일부 코드는 지원하지 않습니다.</li></ul></div>
-<div data-p="3" hidden><h3>📏 치수 측정</h3><ul><li>가공이 끝나면 <code>📏 치수 측정</code> 을 눌러 측정 창을 엽니다. 평면도, 정면도, 우측면도에서 점(청록 네모)을 클릭해 치수를 잽니다.</li><li><code>R 측정</code> 은 둥근 윤곽을 클릭하면 반경을 계산합니다.</li><li>측정 창은 끌어서 옮기고 크기를 바꿀 수 있습니다. 새 탭이나 별도 창으로 띄워 도면과 나란히 볼 수 있습니다(파일을 직접 열어서 쓸 때).</li><li>평면도의 색은 엔드밀이 깎은 깊이별로 달라서, 단차를 구분할 수 있습니다.</li></ul>
+
+<div data-p="5" hidden></div>
+
+<div data-p="6" hidden><h3>📏 치수 측정</h3><ul><li>가공이 끝나면 <code>📏 치수 측정</code> 을 눌러 측정 창을 엽니다. 평면도, 정면도, 우측면도에서 점(청록 네모)을 클릭해 치수를 잽니다.</li><li><code>R 측정</code> 은 둥근 윤곽을 클릭하면 반경을 계산합니다. 원호 R 값이나 좌표를 틀렸을 때 알람이 없어도 여기서 알 수 있습니다.</li><li>측정 창은 끌어서 옮기고 크기를 바꿀 수 있습니다. 새 탭이나 별도 창으로 띄워 도면과 나란히 볼 수 있습니다(파일을 직접 열어서 쓸 때).</li><li>평면도의 색은 엔드밀이 깎은 깊이별로 달라서, 단차를 구분할 수 있습니다.</li></ul>
 <h3>🔄 선반 공작물 뒤집기</h3><ul><li>뒷면 가공이 끝나고 프로그램이 <b>M00 에서 멈춰 있을 때</b> <code>🔄 공작물 뒤집기</code> 를 누르면 공작물을 돌려 물리고 앞면 가공을 이어서 실행합니다. M00은 정지만 하고, 뒤집기는 버튼을 눌렀을 때만 됩니다.</li></ul>
 <h3>🖥 화면 크기와 글씨 조절</h3><ul>
 <li><b>파란 막대를 끌어서 화면 크기 조절</b> — 코드창과 시뮬레이터 사이의 <b>세로 막대</b>를 좌우로, 시뮬레이터와 알람·상태창 사이의 <b>가로 막대</b>를 위아래로 끕니다. 수기 연습 때는 시뮬레이터를 줄이고 코드창과 알람 칸을 크게 쓰세요.</li>
 <li>막대를 <b>더블클릭</b>하면 원래 크기로 돌아옵니다. 조절한 크기는 기억됩니다.</li>
 <li><b>코드 글씨</b> — 코드 도구 줄 오른쪽의 <code>가−</code> / <code>가＋</code> 로 조절하거나 숫자를 직접 입력합니다(100%~400%, 처음은 200%).</li>
 <li><b>상태창 글씨</b> — 「재생」 줄 오른쪽의 <code>상태창 가−</code> / <code>가＋</code> 로 조절하거나 숫자를 직접 입력합니다(100%~400%). 화면 크기를 바꿔도 글씨 크기는 변하지 않고, 정한 값 그대로 유지됩니다.</li></ul>
-<h3>💾 저장과 이전 코드</h3><ul><li><code>저장</code> 을 누르면 저장할 폴더와 파일명을 직접 고를 수 있습니다(Chrome·Edge). 취소하면 저장하지 않습니다.</li><li><code>이전 코드</code> 는 마지막으로 자동 저장된 코드를 불러옵니다. 시작할 때 코드 칸은 항상 비어 있습니다.</li></ul>
-<h3>단축키와 기능</h3><ul><li><code>Ctrl+F</code> 코드 검색 · <code>P</code> 공구 경로 표시 켜기/끄기 · <code>Esc</code> 창 닫기</li><li><code>⇄ 코드 비교</code> — 이전에 짠 코드와 이번 코드의 차이를 색으로 봅니다.</li><li><code>⏱</code> 스톱워치/타이머로 연습 시간을 잴 수 있습니다.</li></ul>
-<p><small>※ 교육용 근사 모델이라 실제 제어기와 완전히 같지는 않습니다.</small></p></div>
+<h3>💾 저장과 이전 코드</h3><ul><li><code>저장</code> 을 누르면 저장할 폴더와 파일명을 직접 고를 수 있습니다(Chrome·Edge). 취소하면 저장하지 않습니다. <code>열기</code> 로 저장한 파일을 불러옵니다.</li><li><code>이전 코드</code> 는 마지막으로 자동 저장된 코드를 불러옵니다. 시작할 때 코드 칸은 항상 비어 있습니다.</li></ul>
+<h3>단축키와 기능</h3><ul><li><code>Ctrl+F</code> 코드 검색 · <code>P</code> 공구 경로 표시 켜기/끄기 · <code>Esc</code> 창 닫기</li><li><code>⇄ 코드 비교</code> — 이전에 짠 코드와 이번 코드의 차이를 색으로 봅니다.</li></ul>
+<p><small>※ 교육용 근사 모델이라 실제 제어기·상용 프로그램과 완전히 같지는 않으며, 시험 결과를 보장하지 않습니다. 시험 전에는 반드시 실제 기계 규칙과 도면을 확인하세요.</small></p></div>
 </div></div></div>
 <div id="cmpwin" hidden><div class="cmp-box"><div class="set-head"><strong>⇄ 수기 코드 비교 · 다른 부분을 색으로 표시</strong><button class="danger" onclick="toggleCompare(false)">닫기 ✕</button></div>
 <div class="cmp-in"><div><label><span>왼쪽 코드 <em id="cmpLN" style="font-weight:normal;color:#475569"></em></span><span><button onclick="cmpLoadCur()">현재 편집기 코드 가져오기</button> <button onclick="$('cmpFL').click()">📂 파일 불러오기</button><input type="file" id="cmpFL" hidden onchange="cmpFile('L',this)"></span></label><textarea id="cmpL" spellcheck="false" wrap="off" placeholder="파일을 불러오거나 코드를 붙여 넣기 (파일을 끌어다 놓아도 됩니다)"></textarea></div><div><label><span>오른쪽 코드 <em id="cmpRN" style="font-weight:normal;color:#475569"></em></span><span><button onclick="cmpLoadCur('R')">현재 편집기 코드 가져오기</button> <button onclick="$('cmpFR').click()">📂 파일 불러오기</button><input type="file" id="cmpFR" hidden onchange="cmpFile('R',this)"> <button onclick="$('cmpR').value='';$('cmpRN').textContent='';runCompare()">지우기</button></span></label><textarea id="cmpR" spellcheck="false" wrap="off" placeholder="파일을 불러오거나 코드를 붙여 넣기 (파일을 끌어다 놓아도 됩니다)"></textarea></div></div>
 <div class="cmp-bar"><button class="primary" onclick="runCompare()">비교하기</button><label title="의미 비교: 코드를 해석해 서식(띄어쓰기·N번호·대소문자·G01/F 생략)을 통일하고, 공구(T) 교환 구간끼리 마주 보게 놓고 실제 동작을 비교합니다">비교 방식 <select id="cmpMode" onchange="runCompare()"><option value="sem" selected>의미 비교 (공구 구간별 · 서식 무시)</option><option value="line">줄 비교</option></select></label><label><input type="checkbox" id="cmpLoose" checked onchange="runCompare()"> (줄 비교) N번호·공백·주석·대소문자·한 줄 안의 순서 차이는 무시</label><button onclick="cmpJump(-1)">▲ 이전 차이</button><button onclick="cmpJump(1)">▼ 다음 차이</button><span class="cmp-sum" id="cmpSum"></span><span class="cmp-lg"><span style="background:#fff3bf">다른 줄</span><span style="background:#ffd6d6">왼쪽에만 있음</span><span style="background:#d3f9d8">오른쪽에만 있음</span><span style="background:#ff6b6b;color:#fff">달라진 글자</span></span></div>
 <div id="cmpOut"></div></div></div>
-<div id="lsetwin" hidden><div class="set-box"><div class="set-head"><strong>⚙ 선반 기본 설정 · 소재 / 공구 테이블</strong><button class="danger" onclick="lToggleSettings(false)">닫기 ✕</button></div>
+<div id="lsetwin" hidden><div class="set-box"><div class="set-head"><strong>⚙ 선반 기본 설정 · 소재 / 공구 테이블</strong><button type="button" class="setFull" onclick="var x=this.closest('.set-box');x.style.width=x.style.height='';var b=x.classList.toggle('full');this.textContent=b?'🗗 창 크기로':'⛶ 전체 화면'" title="설정 창을 화면 가득 크게 봅니다 (다시 누르면 원래 크기)">⛶ 전체 화면</button> <button class="danger" onclick="lToggleSettings(false)">닫기 ✕</button></div>
 <div class="set-body"><div class="settings">
 <label>소재 지름 <input id="lsD" type="number" min="5" max="120" value="50" onchange="lSettingsChanged()"> mm</label>
 <label>소재 길이 <input id="lsL" type="number" min="10" max="300" value="100" onchange="lSettingsChanged()"> mm</label>
@@ -259,7 +397,7 @@ h1{font-size:17px}
 <div class="lm-body"><div id="lmWrap"><canvas id="lmCanvas"></canvas></div><div class="lm-side"><div class="lm-fr"><canvas id="lmFront"></canvas></div><pre id="lmInfoBox"></pre></div></div></div>
 
 <div id="alarmwin" hidden><div class="al-box"><div class="al-head"><span id="alTitle">⛔ 알람</span><button id="alClose" onclick="closeAlarmWin()">닫기 ✕</button></div><div id="alBody"></div><div class="al-foot"><button class="primary" id="alGo" onclick="alarmGoto()">해당 줄로 이동</button><button onclick="closeAlarmWin()">확인</button></div></div></div>
-<div id="setwin" hidden><div class="set-box"><div class="set-head"><strong>⚙ 기본 설정 · 소재 / 격자 / 공구 반경 보정 테이블</strong><button class="danger" onclick="toggleSettings(false)">닫기 ✕</button></div>
+<div id="setwin" hidden><div class="set-box"><div class="set-head"><strong>⚙ 기본 설정 · 소재 / 격자 / 공구 반경 보정 테이블</strong><button type="button" class="setFull" onclick="var x=this.closest('.set-box');x.style.width=x.style.height='';var b=x.classList.toggle('full');this.textContent=b?'🗗 창 크기로':'⛶ 전체 화면'" title="설정 창을 화면 가득 크게 봅니다 (다시 누르면 원래 크기)">⛶ 전체 화면</button> <button class="danger" onclick="toggleSettings(false)">닫기 ✕</button></div>
 <div class="set-body">
 <section class="settings">
 <label>소재 X <input id="sx" type="number" min="10" max="200" value="70"> mm</label>
@@ -5829,7 +5967,7 @@ applyStatFs();
 // ================= 기본 설정 창: [적용] 을 눌러야만 반영 =================
 const SETW = {};
 function setWinInit(winId, toggleName, fns){
-  const win = $(winId), head = win.querySelector(".set-head"), closeBtn = head.querySelector("button");
+  const win = $(winId), head = win.querySelector(".set-head"), closeBtn = head.querySelector("button.danger");
   const pend = new Set(); let snap = new Map(), pass = false;
   const ap = document.createElement("button"); ap.className = "primary"; ap.textContent = "적용"; ap.disabled = true;
   ap.title = "바꾼 설정을 시뮬레이터에 반영합니다";
@@ -6180,10 +6318,10 @@ floatWin("lmwin", "lathe", () => { if(LM.on) lResizeWin() });
   el("wkAll").onclick = () => { week = false; render() };
   el("wkWeek").onclick = () => { week = true; render() };
   document.querySelector('button[onclick="openFile()"]').after(btn);
-  // 오답 통계 설명을 사용법 첫 탭(① 시작하기) 끝에 덧붙인다
-  const first = document.querySelector('#helpBody > div[data-p="0"]');
+  // 오답 통계 설명을 사용법 ⑥ 통계 탭에 넣는다
+  const first = document.querySelector('#helpBody > div[data-p="5"]');
   if(first) first.insertAdjacentHTML("beforeend", `<h3 id="wkHelp">오답 통계 (자주 틀리는 것 보기)</h3>
-    <p>연습하면서 <b>어떤 실수를 많이 하는지</b>를 자동으로 모아 보여 주는 기능입니다. 코드창 위의 주황색 <b>오답 통계</b> 버튼으로 엽니다.</p>
+    <p>연습하면서 <b>어떤 실수를 많이 하는지</b>를 자동으로 모아 보여 주는 기능입니다. 코드창 위의 빨간색 <b>오답 통계</b> 버튼으로 엽니다.</p>
     <h4>화면 보는 법</h4><ul>
     <li><b>TOP 3</b>이 큰 카드로 나오고, 막대가 길수록 많이 틀린 것입니다.</li>
     <li>카드의 <b>내 실수</b>는 가장 최근에 틀린 줄이고, <b>→</b> 뒤는 고친 모습입니다. 소수점, D·H 번호, F 누락만 보여 줍니다.</li>
@@ -6304,10 +6442,28 @@ floatWin("lmwin", "lathe", () => { if(LM.on) lResizeWin() });
     db.active[mode] = now; save();
   };
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text !== undefined) e.textContent = text; return e };
+  const currentWarns = () => { try{ return [...alarms, ...runMsgs].filter(m => !/\[알람/.test(m)) }catch(e){ return [] } };
+  function gotoLine(msg){
+    const m = String(msg).match(/^줄 (\d+)/); if(!m) return;
+    try{
+      const ln = +m[1], ta = el("code"), src = ta.value.split("\n");
+      const pos = src.slice(0, ln - 1).join("\n").length + (ln > 1 ? 1 : 0);
+      ta.focus({preventScroll:true}); ta.setSelectionRange(pos, pos + (src[ln - 1] || "").length); setExecLine(ln, true, true);
+    }catch(e){}
+  }
   let week = false;
   function renderWarn(){
     const pane = el("wnPane"); pane.textContent = "";
-    pane.append(mk("div", "", "\"코드 검사\"나 \"재생\"에서 뜬 경고를 셉니다. 알람은 '오답 통계'에 따로 모입니다. 기록은 이 브라우저에만 저장됩니다."));
+    // 지금 해석 결과의 경고 (화면 아래쪽 리포트와 같은 목록)
+    const cur = currentWarns();
+    const box = mk("div", "card"), ct = mk("div", "top"); ct.append(mk("span", "name", "지금 경고 " + cur.length + "건")); box.append(ct);
+    if(!cur.length) box.append(mk("div", "sub", "최근 해석에서 경고가 없습니다. (코드 검사나 재생을 눌러야 갱신됩니다)"));
+    cur.forEach(m => {
+      const row = mk("div", "sub", m); row.style.cssText = "cursor:pointer;margin-left:0;padding:3px 0;border-top:1px dashed #e3e7ec";
+      row.title = "클릭하면 해당 줄로 이동"; row.onclick = () => { el("wnWin").hidden = true; gotoLine(m) }; box.append(row);
+    });
+    pane.append(box);
+    pane.append(mk("div", "", "아래는 \"코드 검사\"나 \"재생\"에서 뜬 경고를 모은 통계입니다. 알람은 '오답 통계'에 따로 모입니다. 기록은 이 브라우저에만 저장됩니다."));
     if(memOnly){ const n = mk("div", "", "이 브라우저에서는 저장할 수 없어, 창을 닫으면 기록이 사라집니다."); n.style.color = "#b00"; pane.append(n) }
     const tabs = mk("div", "tabs"); tabs.style.marginTop = "10px";
     const bA = mk("button", week ? "" : "on", "전체"), bW = mk("button", week ? "on" : "", "최근 7일");
@@ -6345,14 +6501,68 @@ floatWin("lmwin", "lathe", () => { if(LM.on) lResizeWin() });
     btn.textContent = n > 0 ? `경고 통계 (${n})` : "경고 통계";
     btn.classList.toggle("wnBlink", n > 0);
   }
-  const countWarn = () => { try{ return alarms.filter(a => !/\[알람/.test(a) && catOf(a)).length }catch(e){ return 0 } };
-  for(const fn of ["parseProgram", "lParse"]){
+  const countWarn = () => currentWarns().length;
+  for(const fn of ["parseProgram", "lParse", "showReport", "lReport"]){
     const orig = window[fn]; if(typeof orig !== "function") continue;
     window[fn] = function(){ const r = orig.apply(this, arguments); try{ setBadge(countWarn()) }catch(e){} return r };
   }
   const base = el("wkBtn") || document.querySelector('button[onclick="openFile()"]');
   base.after(btn);
   el("wnWin").addEventListener("click", e => { if(e.target === el("wnWin")) el("wnWin").hidden = true });
+  // 사용법 ⑥ 통계 탭에 경고 통계 설명을 이어서 넣는다
+  const hfirst = document.querySelector('#helpBody > div[data-p="5"]');
+  if(hfirst) hfirst.insertAdjacentHTML("beforeend", `<h3 id="wnHelp">경고 통계 (경고 모아 보기)</h3>
+    <p><b>경고</b>는 프로그램이 멈추지 않고 끝까지 진행되지만, 고치는 것이 좋은 내용입니다. (멈추는 것은 <b>알람</b>이고 <b>오답 통계</b>에 모입니다.) 코드창 위의 노란색 <b>경고 통계</b> 버튼으로 엽니다.</p>
+    <h4>버튼 표시</h4><ul>
+    <li>코드 검사나 재생 결과에 경고가 있으면 버튼이 <b>깜빡이면서 개수</b>가 붙습니다. 예: <b>경고 통계 (2)</b>. 개수는 화면 아래쪽 리포트의 "경고 N건"과 같습니다.</li>
+    <li>버튼을 눌러 창을 열면 깜빡임이 멈춥니다. 고친 뒤 다시 검사해서 경고가 없어도 멈춥니다. 브라우저에서 움직임을 줄이는 설정을 켰다면 깜빡이지 않고 빛만 켜 둡니다.</li></ul>
+    <h4>창 보는 법</h4><ul>
+    <li>맨 위 <b>지금 경고</b>에 마지막 검사 결과의 경고가 문구 그대로 나옵니다. 경고를 <b>클릭하면 해당 줄로 이동</b>합니다. 코드를 고친 뒤에는 코드 검사나 재생을 눌러야 갱신됩니다.</li>
+    <li>그 아래는 지금까지 모은 통계입니다. 많이 나온 순서로 순위·횟수·내 코드·확인 질문이 나오고, <b>전체</b>와 <b>최근 7일</b>로 볼 수 있습니다.</li></ul>
+    <h4>통계에 세는 경고</h4><ul>
+    <li>MCT 종료 전 Z축 원점 복귀(<code>G91 G28 Z0.</code>) 안 함, 선반 시작에 G40 없음, 사이클 깊이가 소재 윗면 이상이거나 소재보다 깊음, 이송 단위(G98/G99)와 F 값 불일치, 공구 교환 위치가 소재와 가까움, 선반 공중 절삭(Z 마이너스 누락).</li>
+    <li>시험에서 나올 일이 거의 없는 경고(D 반경 0, 노즈 R 0)는 통계에서 빼지만 <b>지금 경고</b> 목록에는 나옵니다.</li></ul>
+    <h4>기록 조건과 저장</h4><ul>
+    <li>기록 조건은 오답 통계와 같습니다. 코드 검사·재생 때만 세고, 예제 코드와 한 블록 실행은 세지 않으며, 같은 코드를 다시 검사해도 다시 세지 않습니다.</li>
+    <li>기록은 <b>이 브라우저에만</b> 저장되고 오답 통계와 따로 보관됩니다. <b>경고 기록 초기화</b>로 지울 수 있습니다. (경고 통계에는 내보내기·불러오기가 없습니다.)</li></ul>`);
+})();
+</script>
+<script>
+/* 기본 설정 창: 창 너비에 비례해 글자·입력칸 크기를 같이 키우고 줄임 (1400px 폭 = 1.5배) */
+(function(){
+  function fit(box){var w=box.getBoundingClientRect().width||box.offsetWidth;if(!w)return;var z=Math.max(.8,Math.min(2.2,w/933));box.style.setProperty("--z",z.toFixed(3));}
+  var boxes=document.querySelectorAll("#setwin .set-box,#lsetwin .set-box");
+  boxes.forEach(function(b){
+    if(window.ResizeObserver){new ResizeObserver(function(){fit(b)}).observe(b);}
+    fit(b);
+  });
+  window.addEventListener("resize",function(){boxes.forEach(fit)});
+})();
+</script>
+<script>
+/* 기본 설정 창: 제목줄을 끌어 창 이동 */
+(function(){
+  document.querySelectorAll("#setwin .set-box,#lsetwin .set-box,#helpwin .hl-box").forEach(function(box){
+    var head=box.querySelector(".set-head"),sx,sy,ox,oy,on=false;
+    head.title="제목줄을 끌어서 창을 옮길 수 있습니다";
+    head.addEventListener("pointerdown",function(e){
+      if(e.button!==0||e.target.closest("button")||box.classList.contains("full"))return;
+      on=true;sx=e.clientX;sy=e.clientY;ox=parseFloat(box.style.left)||0;oy=parseFloat(box.style.top)||0;
+      head.setPointerCapture(e.pointerId);e.preventDefault();
+    });
+    head.addEventListener("pointermove",function(e){
+      if(!on)return;
+      var nx=ox+e.clientX-sx,ny=oy+e.clientY-sy;
+      var r=box.getBoundingClientRect(),curL=parseFloat(box.style.left)||0,curT=parseFloat(box.style.top)||0;
+      var baseL=r.left-curL,baseT=r.top-curT;
+      nx=Math.max(-.4*r.width-baseL,Math.min(innerWidth-.6*r.width-baseL,nx));   /* 제목줄이 화면 밖으로 완전히 나가지 않게 */
+      ny=Math.max(-baseT,Math.min(innerHeight-40-baseT,ny));
+      box.style.left=nx+"px";box.style.top=ny+"px";
+    });
+    function end(e){if(!on)return;on=false;try{head.releasePointerCapture(e.pointerId)}catch(_){}}
+    head.addEventListener("pointerup",end);head.addEventListener("pointercancel",end);
+    head.addEventListener("dblclick",function(e){if(!e.target.closest("button")){box.style.left=box.style.top="";}});
+  });
 })();
 </script>
 </body>
